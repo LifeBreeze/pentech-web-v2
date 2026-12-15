@@ -281,7 +281,7 @@ function initProc(t) {
     if (!note) return;
     note.style.minHeight = '';
     if (!PHONE.matches || !t.stepNotes) return;
-    var m = note.cloneNode(false); m.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0;min-height:0;width:' + note.clientWidth + 'px';
+    var m = note.cloneNode(false); m.setAttribute('data-measure', ''); m.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0;min-height:0;width:' + note.clientWidth + 'px';
     note.parentNode.appendChild(m);
     var h = 0;
     procItems(t.process[g]).forEach(function (s) { var tx = t.stepNotes[s.done ? '완료' : s.label]; if (tx) { m.textContent = (window.__tr ? window.__tr(tx) : tx); h = Math.max(h, m.offsetHeight); } });
@@ -291,6 +291,7 @@ function initProc(t) {
     var go = box.querySelector('.pv-stage .pv-go'); if (!go) return;
     go.style.minHeight = '';
     var items = procItems(t.process[g]), c = go.cloneNode(true), gh = 0;
+    c.setAttribute('data-measure', '');
     c.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0;min-height:0;width:' + go.offsetWidth + 'px';
     go.parentNode.appendChild(c);
     var nm = c.querySelector('.nm'), sm = c.querySelector('small');
@@ -305,7 +306,7 @@ function initProc(t) {
     // 단계 이름 줄(사진 위)도: 이름이 길어 두 줄이 되는 단계가 있으면 모든 단계에서 그 높이로
     var hd = box.querySelector('.pv-stage .pv-head'), ov = hd && hd.querySelector('.pv-ov'); if (!ov) return;
     hd.style.minHeight = '';
-    var hc = hd.cloneNode(true), hh = 0; hc.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0;min-height:0;width:' + hd.offsetWidth + 'px';
+    var hc = hd.cloneNode(true), hh = 0; hc.setAttribute('data-measure', ''); hc.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0;min-height:0;width:' + hd.offsetWidth + 'px';
     hd.parentNode.appendChild(hc);
     var ho = hc.querySelector('.pv-ov'), keep = ho.querySelector('.grp') ? ho.querySelector('.grp').outerHTML + ho.querySelector('.grp-i').outerHTML : '';
     items.forEach(function (s) { ho.innerHTML = keep + stepName(s); trIn(ho); hh = Math.max(hh, hc.offsetHeight); });
@@ -494,7 +495,16 @@ function initMethodFit() {
 function initAutoFit() {
   var root = document.getElementById('tech'), raf = 0;
   if (!root || !window.MutationObserver) return;
-  new MutationObserver(function () {
+  /* fixNote() 가 높이를 재려고 잠깐 넣었다 빼는 복제본(data-measure)의 변화는 무시.
+     이걸 세면 다시 맞춤 → 또 복제본 → 또 다시 맞춤이 매 프레임 끝없이 돈다 (휴대폰) */
+  function isMeasure(n) { var e = n && (n.nodeType === 1 ? n : n.parentNode); return !!(e && e.closest && e.closest('[data-measure]')); }
+  function onlyMeasure(mu) {
+    if (!root.contains(mu.target) || isMeasure(mu.target)) return true;   // 이미 화면에서 빠진(복제본에서 떼어 낸) 조각의 변화도 무시
+    var ns = [].slice.call(mu.addedNodes).concat([].slice.call(mu.removedNodes));
+    return ns.length > 0 && ns.every(isMeasure);
+  }
+  new MutationObserver(function (muts) {
+    if (muts.every(onlyMeasure)) return;
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(function () { fitWhy(); fitMethod(); fitTables(); if (window.__fitProc) window.__fitProc(); });
   }).observe(root, { subtree: true, childList: true, characterData: true });
