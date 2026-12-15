@@ -732,3 +732,55 @@ body.is-portal { --k: 1px; --u: 1px; }
   .ptl-banner { container-type: size; --u0: var(--u); }
   .ptl-banner .ptl-copy, .ptl-banner .ptl-dots { --u: clamp(var(--u0), calc(100cqh / 470.7), calc(var(--u0) * 1.1)); }
 }
+
+/* ───── 태블릿 · 휴대폰 (980px 이하): 에어레카 화면 글이 오른쪽으로 넘치지 않게 ─────
+   'MRO → AX' 설명의 한 줄 고정을 풀고, 한 칸짜리 줄이 내용 폭 때문에 넓어지지 않게 */
+@media (max-width: 980px) {
+  .ptl-ai > .wrap { grid-template-columns: minmax(0, 1fr); }
+  .ptl-ai-ax { white-space: normal; }
+}
+/* ───── 태블릿 · 휴대폰 배너도 PC 와 같은 규칙: 글 묶음 · 진행 막대의 크기와 자리를 배너 크기에 대한 비율로 ─────
+   크기 단위 = 배너 폭 / 968.4 (PC 기준 배너 폭), 읽을 수 있게 0.55px 아래로는 안 줄어듦.
+   배너가 기준(세로 = 폭의 49%)보다 길면 높이에 맞춰 최대 10% 더 커짐 (최소 크기가 걸린 휴대폰은 더 키우지 않음). 자리: 왼쪽 5.16% · 아래 5.21% */
+@media (max-width: 980px) {
+  .ptl-banner { container-type: size; height: max(380px, calc((100vw - 40px) * 0.6)); min-height: 0; }
+  .ptl-banner .ptl-copy, .ptl-banner .ptl-dots { --uw: max(0.55px, calc(100cqi / 968.4)); --u: clamp(var(--uw), calc(100cqh / 470.7), max(0.55px, calc(100cqi / 968.4 * 1.1))); }
+  .ptl-copy { position: absolute; top: auto; left: 0; right: 0; bottom: 5.21%; display: flex; flex-direction: column; align-items: flex-start; padding: 0 max(5.16%, 18px); }
+  .ptl-copy h1, .ptl-copy h2, .ptl-s1 .ptl-copy h1, .ptl-s1 .ptl-copy h2, .ptl-s2 .ptl-copy h1, .ptl-s2 .ptl-copy h2, .ptl-s3 .ptl-copy h1, .ptl-s3 .ptl-copy h2 { margin: 0 0 calc(var(--u) * 9.83); font-size: calc(var(--u) * 60); line-height: 1.12; }
+  .ptl-stats { margin-top: calc(var(--u) * 32) !important; padding-top: calc(var(--u) * 20) !important; }
+  .ptl-stats li { padding: 0 calc(var(--u) * 34); }
+  .ptl-stats li:last-child { padding-right: calc(var(--u) * 18); }
+  .ptl-stats b { font-size: calc(var(--u) * 31); }
+  .ptl-stats b small { margin-left: calc(var(--u) * 3); font-size: calc(var(--u) * 16); }
+  .ptl-stats span { margin-top: calc(var(--u) * 4); font-size: calc(var(--u) * 15); }
+  .ptl-more { margin-top: calc(var(--u) * 36); font-size: calc(var(--u) * 17); gap: calc(var(--u) * 10); border-bottom: 0; }
+  .ptl-dots { left: max(5.16%, 18px); right: auto; }
+}
+
+/* ───── 휴대폰 (560px 이하) 배너: 제목은 위쪽(배너 높이의 약 20%)에, 흰 줄 · 숫자 · 링크는 아래에 붙이고
+   숫자 칸은 글 폭을 꽉 채워 크게, 사진 위 어두운 그라데이션은 넓고 진하게 ───── */
+@media (max-width: 560px) {
+  .ptl-banner { height: max(420px, calc((100vw - 40px) * 1.2)); }
+  .ptl-copy { top: 19%; }
+  .ptl-copy h1, .ptl-copy h2, .ptl-s1 .ptl-copy h1, .ptl-s1 .ptl-copy h2, .ptl-s2 .ptl-copy h1, .ptl-s2 .ptl-copy h2, .ptl-s3 .ptl-copy h1, .ptl-s3 .ptl-copy h2 { margin-bottom: auto; font-size: clamp(26px, calc((100cqi - 36px) / 9.6), 36px); }
+  .ptl-stats, .ptl-stats[class] { width: 100%; max-width: none; grid-template-columns: repeat(3, 1fr); margin-top: 24px !important; padding-top: 16px !important; }
+  .ptl-stats li, .ptl-stats li:last-child { padding: 0 0 0 14px; }
+  .ptl-stats li:first-child { padding-left: 0; }
+  .ptl-stats b { font-size: clamp(22px, 6.6vw, 27px); }
+  .ptl-stats b small { margin-left: 2px; font-size: 13px; }
+  .ptl-stats span { margin-top: 4px; font-size: 12.5px; }
+  .ptl-more { margin-top: 22px; font-size: 14.5px; gap: 8px; }
+  .ptl-slide::before { background:
+    linear-gradient(0deg, rgba(10,24,80,.9) 0%, rgba(10,24,80,.55) 45%, rgba(10,24,80,0) 75%),
+    linear-gradient(90deg, rgba(10,24,80,.9) 0%, rgba(10,24,80,.65) 55%, rgba(10,24,80,.15) 100%); }
+}
+/* 휴대폰 배너: 높이는 화면 폭에 맞춰 줄어듦 (폭 × 1.05, 340 ~ 400px), 배너 순서 막대는 가운데 */
+@media (max-width: 560px) {
+  .ptl-banner { height: clamp(340px, calc((100vw - 40px) * 1.05), 400px); }
+  .ptl-dots { left: 50%; right: auto; transform: translateX(-50%); }
+}
+/* 휴대폰 배너: '회사소개 보기 →' 같은 링크를 가운데 순서 막대 위로 (글 묶음 아래끝을 막대 위 여백만큼 올림) */
+@media (max-width: 560px) {
+  .ptl-copy { bottom: 40px; }
+  .ptl-dots { bottom: 12px; }
+}

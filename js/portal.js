@@ -27,17 +27,32 @@
       return { l: -a.actualBoundingBoxLeft * k, r: (b.width - b.actualBoundingBoxRight) * k + (parseFloat(cs.letterSpacing) || 0) };
     }
     function place() {
-      var step = 28 + 8;                                   // 쉬는 막대 28px + 사이 8px
       dots.forEach(function (d) { d.style.width = ''; d.style.removeProperty('--ink-l'); d.style.removeProperty('--ink-r'); });
+      var rest = dots[(i + 1) % dots.length].getBoundingClientRect().width;   // 쉬는 막대 폭 + 사이 간격 (화면 크기에 따라 달라서 실제로 잼)
+      var step = rest + (parseFloat(getComputedStyle(dots[0].parentElement).columnGap) || 0);
       var more = slides[i].querySelector('.ptl-more');
       if (!more) return;
       dots[i].style.width = parseFloat(getComputedStyle(more).width) + 'px';   // 반올림 없이 링크 폭 그대로
       var ink = inkInset(more);                            // 보이는 막대는 글자가 그려진 왼쪽 끝 ~ 화살표 끝에 딱 맞춤
       dots[i].style.setProperty('--ink-l', ink.l.toFixed(2) + 'px');
       dots[i].style.setProperty('--ink-r', ink.r.toFixed(2) + 'px');
-      slides.forEach(function (s, j) { var m = s.querySelector('.ptl-more'); if (m) m.style.marginLeft = j * step + 'px'; });
+      // 막대가 글 왼쪽에서 시작하면 앞 막대 수만큼 오른쪽으로. 휴대폰처럼 막대 묶음이 배너 가운데에 있으면
+      // 그 배너 차례일 때의 막대 묶음 폭(앞뒤 쉬는 막대 + 지금 막대 = 링크 폭)으로 가운데 자리를 계산해서 그 막대 바로 위로
+      var centered = getComputedStyle(dots[0].parentElement).left !== '' && dots[0].parentElement.style && getComputedStyle(dots[0].parentElement).transform !== 'none';
+      var br = box.getBoundingClientRect();
+      slides.forEach(function (s, j) {
+        var m = s.querySelector('.ptl-more');
+        if (!m) return;
+        if (!centered) { m.style.marginLeft = j * step + 'px'; return; }
+        m.style.marginLeft = '0px';
+        var w = parseFloat(getComputedStyle(m).width), groupW = (dots.length - 1) * step + w;
+        var left = br.left + br.width / 2 - groupW / 2 + j * step;
+        m.style.marginLeft = (left - m.getBoundingClientRect().left) + 'px';
+      });
     }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+    var placeRaf = 0;
+    window.addEventListener('resize', function () { cancelAnimationFrame(placeRaf); placeRaf = requestAnimationFrame(place); });
     dots.forEach(function (d, j) {
       d.addEventListener('click', function () { go(j); });
       d.addEventListener('animationend', function (e) { if (e.animationName === 'ptlFill' && !reduce && j === i) go(i + 1); });
