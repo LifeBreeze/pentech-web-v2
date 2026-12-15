@@ -784,3 +784,9 @@ body.is-portal { --k: 1px; --u: 1px; }
   .ptl-copy { bottom: 40px; }
   .ptl-dots { bottom: 12px; }
 }
+
+/* ───── 태블릿 배치 (561 ~ 980px) 배너: 글 묶음 크기를 배너 높이에 맞춤 (PC 기준 배너 높이 524px = 470.7u)
+   단 제목이 배너 폭을 넘지 않게 폭 한도(배너 폭 / 642) 안에서만. 배너가 길쭉해져도 기준 화면과 같은 비율로 채움 ───── */
+@media (min-width: 561px) and (max-width: 980px) {
+  .ptl-banner .ptl-copy, .ptl-banner .ptl-dots { --u: max(0.55px, min(calc(100cqh / 470.7), calc(100cqi / 642))); }
+}
