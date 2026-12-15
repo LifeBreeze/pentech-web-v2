@@ -4560,3 +4560,6 @@ html.navy-head .head .burger span { background: #fff; }
   html.navy-head { --head-h: 58px; }
   html.navy-head .head .logo img { height: 34px; width: auto; }
 }
+/* 머리글 드롭다운: 남색 머리글 바로 아래(아래 테두리 1px 포함)에 딱 붙여 띄우고, 위쪽 막대는 강조 금색(#f2c94c, 마우스를 올린 메뉴 글자와 같은 색) */
+html.navy-head .sub { top: calc(100% + 1px); border-top-color: #f2c94c; }
+html.navy-head .sub::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 12px; }   /* 메뉴 글자에서 드롭다운으로 마우스를 옮기는 동안 닫히지 않게 이어 주는 투명한 칸 */
