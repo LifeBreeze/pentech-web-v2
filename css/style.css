@@ -2199,7 +2199,7 @@ body[data-page] .page-head.slim { padding-top: 48px; }
 @media (min-width: 761px) {
   body[data-page] .page-head, body[data-page] .page-head.slim {
     margin-top: calc(var(--head-h) + 48px);
-    height: calc(100vh - var(--head-h) - 96px); height: calc(100svh - var(--head-h) - 96px);   /* 아래도 위와 같은 48px 여백 */
+    height: calc(var(--vh100, 100vh) - var(--head-h) - 96px); height: calc(var(--vh100, 100svh) - var(--head-h) - 96px);   /* 아래도 위와 같은 48px 여백 */
     min-height: 520px; max-height: 900px;
   }
 }
@@ -3179,7 +3179,7 @@ button.ph { display: flex; flex-direction: column; justify-content: flex-start; 
 /* PC 시공 과정 카드(루프가드 시안): 카드 전체(제목 ~ 다음 단계 띠)가 한 화면에 들어오게 사진 높이를 화면 높이에 맞춰 줄임.
    폭은 그대로 꽉 채우고 위아래만 살짝 잘라 보여 줌 (큰 화면에서는 원래 8:5 그대로). 470px = 위 머리글 · 목차 줄 + 카드의 사진 밖 부분(설명 두 줄 기준) + 여유 */
 @media (min-width: 981px) {
-  .pc-card .pv-photo { max-height: max(260px, calc(100vh - 470px)); }
+  .pc-card .pv-photo { max-height: max(260px, calc(var(--vh100, 100vh) - 470px)); }
   .pc-card .pv-photo img { height: 100%; }
 }
 
@@ -3205,13 +3205,13 @@ button.ph { display: flex; flex-direction: column; justify-content: flex-start; 
   .pc-card .pv-tabs button[aria-selected="true"]::before { content: ""; position: absolute; left: 16px; right: 16px; top: 0; height: 3px; border-radius: 0; background: #171c61; }
   .pc-card .pv-tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
   /* 사진은 8:5 를 최대한 지키고, 화면이 낮을 때만 높이를 줄임 (다음 단계 띠가 빠진 만큼 여유가 생김) */
-  .pc-card .pv-photo { max-height: max(300px, calc(100vh - 400px)); }
+  .pc-card .pv-photo { max-height: max(300px, calc(var(--vh100, 100vh) - 400px)); }
   /* 왼쪽 단계 목록은 탭을 뺀 카드 높이에 맞춤 (js fitProc) */
 }
 /* 사진 비율(8:5)을 지키며 한 화면에 들어오게: 사진을 위아래로 자르지 않고, 화면이 낮으면 카드 칸의 폭을 줄임 (그만큼 왼쪽 목록이 넓어짐).
    425px = 위 머리글 · 목차 줄 + 탭 + 카드의 사진 밖 부분(설명 두 줄 기준) + 여유, 44px = 카드 좌우 안쪽 여백 */
 @media (min-width: 981px) {
-  .procview.pc-card { grid-template-columns: minmax(0, 1fr) minmax(0, min(60.8%, calc((100vh - 425px) * 1.6 + 44px))); }
+  .procview.pc-card { grid-template-columns: minmax(0, 1fr) minmax(0, min(60.8%, calc((var(--vh100, 100vh) - 425px) * 1.6 + 44px))); }
   .pc-card .pv-photo { max-height: none; }
 }
 
@@ -3220,7 +3220,7 @@ button.ph { display: flex; flex-direction: column; justify-content: flex-start; 
 .pv-ov .grp, .pv-ov .grp-i { display: none; }   /* 휴대폰 · 태블릿: 지붕 종류는 위 단추 줄에 보이므로 숨김 */
 @media (min-width: 981px) {
   /* 칸 배치: 왼쪽 위 탭 / 왼쪽 아래 목록, 오른쪽 아래 카드 (카드 윗선 = 목록 윗선) */
-  .procview.pc-card { grid-template-columns: minmax(0, 1fr) minmax(0, min(68%, calc((100vh - 390px) * 1.6 + 40px))); grid-template-rows: auto auto; column-gap: 32px; row-gap: 0; align-items: start; }
+  .procview.pc-card { grid-template-columns: minmax(0, 1fr) minmax(0, min(68%, calc((var(--vh100, 100vh) - 390px) * 1.6 + 40px))); grid-template-rows: auto auto; column-gap: 32px; row-gap: 0; align-items: start; }
   .procview.pc-card > div:first-child { grid-column: 2; grid-row: 2; display: block; }
   .procview.pc-card > .pv-tabs { grid-column: 1; grid-row: 1; }
   .procview.pc-card > .pv-steps { grid-column: 1; grid-row: 2; }
@@ -3259,7 +3259,7 @@ button.ph { display: flex; flex-direction: column; justify-content: flex-start; 
 .pv-steps .ds { display: none; }
 @media (min-width: 981px) {
   /* 칸 폭: 사진이 8:5 로 화면 높이에 맞는 만큼 (210px = 머리글 · 목차 줄 + 탭 + 여유), 최대 72% */
-  .procview.pc-card { grid-template-columns: minmax(300px, 1fr) minmax(0, min(72%, calc((100vh - 210px) * 1.6))); }
+  .procview.pc-card { grid-template-columns: minmax(300px, 1fr) minmax(0, min(72%, calc((var(--vh100, 100vh) - 210px) * 1.6))); }
   .pc-card .pv-stage { position: relative; padding: 0; border-radius: 0; background: var(--bg-2); }
   .pc-card .pv-head, .pc-card .pv-note { display: none; }
   .pc-card .pv-photo { border-radius: 0; }
@@ -4545,9 +4545,10 @@ html.navy-head .head, html.navy-head .head.scrolled, html.navy-head .head:not(.s
 html.navy-head .head::before, html.navy-head .head:not(.is-top)::before { background: #171c61; border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: none; mask-image: none; bottom: 0; }
 html.navy-head .head.scrolled { box-shadow: 0 10px 28px -18px rgba(8,12,50,.7); }
 html.navy-head .head .logo img { filter: brightness(0) invert(1); }
-html.navy-head .head .gnb > li > a, html.navy-head .head .gnb > li > a[aria-current="page"] { color: #fff; }
+html.navy-head .head .gnb > li > a { color: #fff; }
+html.navy-head .head .gnb > li > a[aria-current="page"] { color: #f2c94c; }   /* 지금 페이지 메뉴: 밑줄 막대 없이 금색 글씨 */
 html.navy-head .head .gnb > li > a:hover, html.navy-head .head .gnb > li:focus-within > a { color: #f2c94c; }
-html.navy-head .head .gnb > li > a[aria-current="page"]::after { background: #f2c94c; }
+html.navy-head .head .gnb > li > a[aria-current="page"]::after { content: none; }
 html.navy-head .head .gnb .caret { opacity: .8; }
 html.navy-head .head .tel-pill, html.navy-head .head:not(.is-top) .tel-pill { background: rgba(255,255,255,.12); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
 html.navy-head .head .tel-pill:hover, html.navy-head .head:not(.is-top) .tel-pill:hover { background: #fff; color: #171c61; }
@@ -4563,3 +4564,16 @@ html.navy-head .head .burger span { background: #fff; }
 /* 머리글 드롭다운: 남색 머리글 바로 아래(아래 테두리 1px 포함)에 딱 붙여 띄우고, 위쪽 막대는 강조 금색(#f2c94c, 마우스를 올린 메뉴 글자와 같은 색) */
 html.navy-head .sub { top: calc(100% + 1px); border-top-color: #f2c94c; }
 html.navy-head .sub::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 12px; }   /* 메뉴 글자에서 드롭다운으로 마우스를 옮기는 동안 닫히지 않게 이어 주는 투명한 칸 */
+
+/* ───── 바닥글: 시안 안내 글 자리에 남색 띠 (저작권), 그 아래 살짝 여백 ───── */
+.foot .ft-bot { margin-top: 28px; padding: 7px 20px; background: #171c61; color: rgba(255,255,255,.85); font-size: 12.5px; line-height: 1.5; }   /* 화면 가로 꽉 차게 (바닥글 .wrap 밖) */
+.foot .ft-bot .wrap { display: block; }   /* 바닥글 .wrap 의 세 칸 grid 를 띠 안에서는 끔 → 글씨가 위 소개 글과 같은 왼쪽 선 */
+.foot .ft-bot p { margin: 0; }
+.foot, body.is-portal .foot.foot { padding-bottom: 10px; }   /* 띠 아래 여백 10px */
+@media (max-width: 980px) { .foot { padding-bottom: 96px; } }
+
+/* ───── 세부 페이지 좌우 여백 통일: 내용 폭 최대 1248px · 양옆 최소 36px (1440 화면에서 약 87px) ─────
+   배너는 화면 양옆에서 12px 들어와 있으므로 배너 안 글은 그만큼 뺀 24px 안쪽 여백 → 본문 · 바닥글과 같은 왼쪽 선 */
+@media (min-width: 761px) {
+  body[data-page] .page-head .wrap { max-width: 1296px; margin: 0 auto; padding: 0 24px; }
+}

@@ -107,7 +107,7 @@
     if (root.nodeType !== 1 && root.nodeType !== 9) return;
     if (root.nodeType === 1) applyAttrs(root);
     // 줄 조각(span.ln)으로만 나눈 문단: 조각을 이어 붙인 문장 전체로 사전을 찾음
-    var ps = root.querySelectorAll ? root.querySelectorAll('p') : [];
+    var ps = root.querySelectorAll ? root.querySelectorAll('p, .lead1') : [];   // .lead1: 메인 솔루션 카드 두 줄 설명
     for (var pi = 0; pi < ps.length; pi++) {
       var pe = ps[pi], kids = pe.children;
       if (!kids.length) continue;

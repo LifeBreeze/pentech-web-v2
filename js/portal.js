@@ -1,3 +1,4 @@
+/* 크기는 css 반응형 단위(--k · --u, portal.css 맨 아래)로 맞춤 — 여기서는 확대 · 축소하지 않음 */
 /* 포털형 메인 시안 (portal-layout 브랜치): 큰 배너 넘김 + 펜테크 소식 3개 */
 (function () {
   var box = document.getElementById('ptlBanner');
@@ -15,12 +16,25 @@
       place();
     };
     // 지금 배너 막대를 그 배너 링크 길이만큼 늘리고, 링크를 그 막대 바로 위로 (앞 막대 수만큼 오른쪽으로)
+    // 링크 글자가 실제로 그려진 왼쪽 끝 · 오른쪽 끝(화살표 끝)이 글자 상자 끝에서 얼마나 안쪽인지 (글자 모양마다 양옆 빈 공간이 있음)
+    var inkCtx = document.createElement('canvas').getContext('2d');
+    function inkInset(more) {
+      var cs = getComputedStyle(more), txt = more.textContent.replace(/\s+$/, '').replace(/^\s+/, '');
+      if (!txt || !inkCtx) return { l: 0, r: 0 };
+      var BIG = 200, k = parseFloat(cs.fontSize) / BIG;   // 실제 크기(17px)로 재면 1px 아래 값이 반올림돼 사라져서, 200px 로 재고 줄여 씀
+      inkCtx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + BIG + 'px ' + cs.fontFamily;
+      var a = inkCtx.measureText(txt.charAt(0)), b = inkCtx.measureText(txt.charAt(txt.length - 1));
+      return { l: -a.actualBoundingBoxLeft * k, r: (b.width - b.actualBoundingBoxRight) * k + (parseFloat(cs.letterSpacing) || 0) };
+    }
     function place() {
       var step = 28 + 8;                                   // 쉬는 막대 28px + 사이 8px
-      dots.forEach(function (d) { d.style.width = ''; });
+      dots.forEach(function (d) { d.style.width = ''; d.style.removeProperty('--ink-l'); d.style.removeProperty('--ink-r'); });
       var more = slides[i].querySelector('.ptl-more');
       if (!more) return;
-      dots[i].style.width = more.offsetWidth + 'px';
+      dots[i].style.width = parseFloat(getComputedStyle(more).width) + 'px';   // 반올림 없이 링크 폭 그대로
+      var ink = inkInset(more);                            // 보이는 막대는 글자가 그려진 왼쪽 끝 ~ 화살표 끝에 딱 맞춤
+      dots[i].style.setProperty('--ink-l', ink.l.toFixed(2) + 'px');
+      dots[i].style.setProperty('--ink-r', ink.r.toFixed(2) + 'px');
       slides.forEach(function (s, j) { var m = s.querySelector('.ptl-more'); if (m) m.style.marginLeft = j * step + 'px'; });
     }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
@@ -50,32 +64,6 @@
   }
 })();
 
-/* PC(981px 이상): 첫 화면(배너 · 상자 · 숫자 띠)이 어떤 화면 높이에서도 한 화면에 꼭 맞게 통째로 확대 · 축소
-   기준은 1440 × 900 에서의 크기. 화면 높이에 맞춰 줄이거나 키우고(0.6배 이상), 가로가 좁아 더 못 키우면 남는 위아래 공간은 가운데 맞춤 (css) */
-(function () {
-  var sec = document.querySelector('.ptl');
-  if (!sec) return;
-  var wraps = [].slice.call(sec.querySelectorAll(':scope > .wrap')), PC = window.matchMedia('(min-width: 981px)');
-  var raf = 0;
-  function fit() {
-    wraps.forEach(function (w) { w.style.zoom = ''; });
-    if (!PC.matches) return;
-    var first = wraps[0].getBoundingClientRect(), last = wraps[wraps.length - 1].getBoundingClientRect();
-    var h = last.bottom - first.top;                       // 1배일 때 첫 화면 내용 높이
-    var head = document.querySelector('.head'), headH = head ? head.offsetHeight : 68;
-    var room = window.innerHeight - headH - 24 - 18;       // 머리글 아래 위 여백 24 · 아래 여백 18
-    var s = Math.min(room / h, window.innerWidth / 1180);
-    s = Math.max(0.6, s);
-    if (Math.abs(s - 1) < 0.005) return;
-    wraps.forEach(function (w) { w.style.zoom = s.toFixed(4); });
-  }
-  function soon() { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); }
-  fit();
-  window.addEventListener('resize', soon);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(soon);
-  window.addEventListener('load', soon);
-})();
-
 /* 로고: 이 포털형 메인 자신으로 (머리글 · 바닥글 모두). 머리글은 common.js 가 페이지를 다 읽은 뒤 만들어서 그때 고침 */
 window.initPage = function () {
   var self = location.pathname.split('/').pop() || 'index.html';
@@ -97,4 +85,179 @@ window.initPage = function () {
     var link = box.querySelector('.ptl-slide.on .ptl-more');
     if (link) location.href = link.href;
   });
+})();
+
+/* 첫 화면 ↔ 핵심 솔루션 화면: 아래 화살표 버튼을 누르거나, PC 에서 첫 화면에서 아래로 어느 정도 굴리면 솔루션 화면이 머리글 아래에 통째로 보이게.
+   솔루션 화면 맨 위에서 위로 굴리면 첫 화면으로. 그 아래(바닥글)는 보통 스크롤 */
+(function () {
+  var sol = document.getElementById('ptlSol'), btn = document.querySelector('.ptl-down');
+  if (!sol) return;
+  var PC = window.matchMedia('(min-width: 981px)');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var busy = false, acc = 0, accT = 0;
+  function headH() { var h = document.querySelector('.head'); return h ? h.offsetHeight : 0; }
+  function solTop() { return Math.round(sol.getBoundingClientRect().top + window.scrollY - headH()); }
+  var DUR = 800;                                          // 화면이 넘어가는 시간 (ms)
+  function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }   // 천천히 출발 → 빠르게 → 천천히 도착
+  function go(y) {
+    busy = true;
+    if (y === 0) clear();                                // 첫 화면으로 올라가면 선택 풀림
+    var from = window.scrollY, dist = y - from, t0 = performance.now();
+    function done() { setTimeout(function () { busy = false; }, 120); }
+    if (reduce.matches || Math.abs(dist) < 2) { window.scrollTo({ top: y, behavior: 'instant' }); done(); return; }
+    (function step(now) {                                // html 의 scroll-behavior: smooth 에 겹치지 않게 매 프레임 'instant' 로 옮김
+      var p = Math.min(1, (now - t0) / DUR);
+      window.scrollTo({ top: from + dist * ease(p), behavior: 'instant' });
+      if (p < 1) requestAnimationFrame(step); else done();
+    })(t0);
+  }
+
+  if (btn) btn.addEventListener('click', function () { go(solTop()); });
+
+  /* 첫 화면 기술공법 카드(지붕 · 외벽 · 바닥재) → 솔루션 화면으로 내려가며 그 분야를 '선택된 것처럼' 표시
+     (분야 막대가 금색으로 차오르고 그 분야 카드가 떠오름). 다른 카드에 마우스를 올리거나 첫 화면으로 올라가면 풀림. 주소 끝 #sol-roof 등 */
+  var GROUPS = { roof: [0], wall: [1], floor: [2, 3, 4] };
+  var cards = [].slice.call(sol.querySelectorAll('.card'));
+  function select(key) {
+    sol.removeAttribute('data-sel');
+    cards.forEach(function (c) { c.classList.remove('is-sel'); c.style.removeProperty('--d'); });
+    if (!GROUPS[key]) return;
+    void sol.offsetWidth;                                  // 같은 분야를 다시 눌러도 차오르는 움직임이 처음부터
+    sol.setAttribute('data-sel', key);
+    GROUPS[key].forEach(function (n, i) { cards[n].style.setProperty('--d', (0.25 + i * 0.12) + 's'); cards[n].classList.add('is-sel'); });
+  }
+  function clear() {
+    if (!sol.hasAttribute('data-sel')) return;
+    select(null);
+    if (/^#sol-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+  }
+  [].slice.call(document.querySelectorAll('.ptl-tech > a')).slice(0, 3).forEach(function (a, i) {
+    var key = ['roof', 'wall', 'floor'][i];
+    a.addEventListener('click', function (e) {
+      if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;   // 새 탭 열기 등은 원래 링크(기술공법 페이지)대로
+      e.preventDefault();
+      select(key);
+      history.replaceState(null, '', '#sol-' + key);
+      go(solTop());
+      var first = cards[GROUPS[key][0]];
+      if (first) setTimeout(function () { first.focus({ preventScroll: true }); }, 700);
+    });
+  });
+  /* 선택은 첫 화면으로 돌아가거나 다른 공법을 고를 때만 풀림 (마우스를 올려도 그대로) */
+  window.addEventListener('scroll', function () { if (!busy && window.scrollY < solTop() - window.innerHeight / 2) clear(); }, { passive: true });
+  var m = /^#sol-(roof|wall|floor)$/.exec(location.hash);
+  if (m) {                                               // #sol-… 주소로 바로 들어오면: 솔루션 화면으로 옮긴 뒤에야 스크롤 감지(선택 풀기)를 켬
+    busy = true; select(m[1]);
+    window.addEventListener('load', function () { window.scrollTo(0, solTop()); setTimeout(function () { busy = false; }, 300); });
+  }
+  /* 한 번 굴리면 한 화면씩: 첫 화면 → 핵심 솔루션 → AI 외벽 진단 → 특허 · 인증 · 협력기업 → 바닥글(맨 아래) */
+  var pages = [sol, document.getElementById('ptlAi'), document.getElementById('ptlTrust')].filter(Boolean);
+  function topOf(el) { return Math.round(el.getBoundingClientRect().top + window.scrollY - headH()); }
+  function points() {
+    var maxY = document.documentElement.scrollHeight - window.innerHeight, a = [0];
+    pages.forEach(function (el) { a.push(Math.min(topOf(el), maxY)); });
+    a.push(maxY);
+    return a.filter(function (v, i) { return i === 0 || v > a[i - 1] + 2; });
+  }
+  function target(down) {                               // 지금 위치에서 다음(아래) / 앞(위) 화면 위치. 없으면 undefined
+    var y = window.scrollY, P = points();
+    if (down) { for (var i = 0; i < P.length; i++) if (P[i] > y + 2) return P[i]; }
+    else { for (var k = P.length - 1; k >= 0; k--) if (P[k] < y - 2) return P[k]; }
+  }
+  var aiLink = document.querySelector('.ptl-tech > a.ai'), aiSec = document.getElementById('ptlAi');
+  if (aiLink && aiSec) aiLink.addEventListener('click', function (e) {   // 첫 화면 'AI 외벽 진단' → 3번째 화면
+    if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    go(topOf(aiSec));
+  });
+  window.addEventListener('wheel', function (e) {
+    if (!PC.matches || e.ctrlKey) return;
+    var t = target(e.deltaY > 0);
+    if (t === undefined) { acc = 0; return; }
+    e.preventDefault();
+    if (busy) return;
+    if (Date.now() - accT > 300) acc = 0;              // 잠깐 멈췄다 굴리면 새로 셈
+    accT = Date.now(); acc += Math.abs(e.deltaY);
+    if (acc < 60) return;                              // 아주 살짝 닿은 터치패드 움직임은 무시
+    acc = 0;
+    go(t);
+  }, { passive: false });
+  window.addEventListener('keydown', function (e) {
+    if (!PC.matches || busy || e.altKey || e.ctrlKey || e.metaKey) return;
+    var el = e.target; if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+    if (e.key === ' ' && el && el.closest && el.closest('button, a')) return;   // 버튼 · 링크 위 스페이스는 그 버튼을 누르는 것
+    var down = e.key === 'PageDown' || e.key === 'ArrowDown' || (e.key === ' ' && !e.shiftKey);
+    var up = e.key === 'PageUp' || e.key === 'ArrowUp' || (e.key === ' ' && e.shiftKey);
+    if (!down && !up) return;
+    var t = target(down);
+    if (t === undefined) return;
+    e.preventDefault(); go(t);
+  });
+})();
+
+
+
+/* 4번째 화면 내용 채우기: 특허증 흐르는 띠 · 지역별 협력기업 막대 */
+(function () {
+  var sec = document.getElementById('ptlTrust');
+  if (!sec) return;
+  if (typeof certRoll === 'function') certRoll(document.getElementById('ptlCertRoll'));
+  if (typeof PARTNERS !== 'undefined') {
+    var n = PARTNERS.length, cnt = {};
+    PARTNERS.forEach(function (p) { var r = p[0].split(' ')[0]; cnt[r] = (cnt[r] || 0) + 1; });
+    var rows = Object.keys(cnt).map(function (k) { return [k, cnt[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
+    var top = rows.slice(0, 6), rest = rows.slice(6).reduce(function (s, r) { return s + r[1]; }, 0);
+    if (rest) top.push(['그 외 지역', rest]);
+    var max = top[0][1];
+    document.getElementById('ptlRegions').innerHTML = top.map(function (r, i) {
+      return '<li style="--n:' + i + '"><span>' + r[0] + '</span><span class="bar"><i style="--w:' + (r[1] / max * 100).toFixed(1) + '%"></i></span><em>' + r[1] + '</em></li>';
+    }).join('');
+    var a = document.getElementById('ptlPartnerN'), b = document.getElementById('ptlPartnerN2');
+    if (a) a.firstChild.nodeValue = n; if (b) b.textContent = n;
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es, o) { es.forEach(function (e) { if (e.isIntersecting) { sec.classList.add('is-in'); o.disconnect(); } }); }, { threshold: .35 }).observe(sec);
+  } else sec.classList.add('is-in');
+})();
+
+/* 첫 화면 남는 높이: 내용이 화면 폭에 맞춰 작아져 위아래가 남을 때, 그 높이를 재서 --ex 로 넘김 (나누는 비율은 portal.css) */
+(function () {
+  var sec = document.querySelector('.ptl'), grid = sec && sec.querySelector(':scope > .ptl-grid');
+  if (!grid) return;
+  var PC = window.matchMedia('(min-width: 981px)'), raf = 0;
+  function fit() {
+    sec.classList.remove('is-fill');
+    sec.style.setProperty('--ex', '0px');
+    if (!PC.matches) return;
+    var cs = getComputedStyle(sec);
+    var room = sec.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    var extra = Math.max(0, room - grid.getBoundingClientRect().height);
+    sec.style.setProperty('--ex', extra.toFixed(1) + 'px');
+    sec.classList.add('is-fill');
+  }
+  function soon() { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); }
+  fit();
+  window.addEventListener('resize', soon);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(soon);
+  window.addEventListener('load', soon);
+})();
+
+/* 핵심 솔루션 화면 남는 높이: 사진을 기준 높이로 두고 카드 안에 남는 높이를 재서 --ex 로 넘김 (나누는 비율은 portal.css) */
+(function () {
+  var sec = document.getElementById('ptlSol'), card = sec && sec.querySelector('.card');
+  if (!card) return;
+  var PC = window.matchMedia('(min-width: 981px)'), raf = 0;
+  function fit() {
+    sec.style.setProperty('--ex', '0px');
+    if (!PC.matches) { sec.classList.remove('is-fill'); return; }
+    sec.classList.add('is-fill');
+    var im = card.querySelector('.im'), tx = card.querySelector('.tx');
+    var extra = card.clientHeight - im.offsetHeight - tx.offsetHeight;
+    sec.style.setProperty('--ex', Math.max(0, extra).toFixed(1) + 'px');
+  }
+  function soon() { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); }
+  fit();
+  window.addEventListener('resize', soon);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(soon);
+  window.addEventListener('load', soon);
 })();
