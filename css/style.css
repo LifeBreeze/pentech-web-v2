@@ -4752,22 +4752,21 @@ body[data-tech] .head-keys b, html[lang="en"] body[data-tech] .head-keys b { whi
 @media (max-width: 560px) {
   body[data-tech] .head-keys li { flex: 0 0 auto; }
   body[data-tech] .head-keys b { font-size: 14.5px; }
-  /* 휴대폰 배너: 메인처럼 제목 묶음은 위쪽, 핵심 기술 상자는 아래쪽 */
-  body[data-tech] .page-head, body[data-tech] .page-head.slim { align-items: stretch; padding: calc(min(var(--ph-h), 900px) * .1) 0 calc(min(var(--ph-h), 900px) * .07); }
-  body[data-tech] .page-head .wrap { display: flex; align-items: stretch; }
-  body[data-tech] .page-head .wrap > div { display: flex; flex-direction: column; width: 100%; }
-  body[data-tech] .page-head .head-keys { margin-top: auto; padding-top: 20px; }
+  /* 휴대폰 배너: 화면의 약 60% 높이로 짧게, 경로 · 제목 · 설명 · 핵심 기술 상자를 한 묶음으로 아래쪽에 */
+  body[data-tech] .page-head, body[data-tech] .page-head.slim { min-height: 400px; align-items: flex-end; padding: 28px 0 clamp(28px, 4.8svh, 44px); }
+  body[data-tech] .page-head .crumb { display: flex !important; margin-bottom: 14px; }
+  body[data-tech] .page-head .head-keys { margin-top: 18px; }
 }
 
-/* 특허: PC 는 한 줄에 모두(상자 안은 도장 위 · 글 아래), 태블릿은 두 칸 · 휴대폰은 한 칸 */
+/* 특허: PC 는 한 줄에 모두(상자 안은 도장 위 · 글 아래), 태블릿 · 휴대폰은 한 줄에 하나씩 */
 @media (min-width: 981px) {
   body[data-tech] .patents { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   body[data-tech] .patent { grid-template-columns: 1fr; gap: calc(var(--k) * 14); padding: calc(var(--k) * 24) calc(var(--k) * 22) calc(var(--k) * 26); }
   body[data-tech] .patent b { font-size: max(15px, calc(var(--k) * 18)); word-break: keep-all; }
 }
-@media (min-width: 561px) and (max-width: 980px) {
-  body[data-tech] .patents { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  body[data-tech] .patent:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (max-width: 980px) {   /* 태블릿 · 휴대폰: 한 줄에 하나씩 (2칸이면 개수가 홀수일 때 마지막 칸이 비어 깨져 보임) */
+  body[data-tech] .patents { grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; }
+  body[data-tech] .patent { grid-column: auto; }
 }
 
 /* 다른 공법: 사진 + 이름 카드 (테두리 · 흰 바탕, 올리면 살짝 떠오름) */
@@ -4778,3 +4777,229 @@ body[data-tech] .solutions.four .solution small { display: block; font-size: 13.
 body[data-tech] .solutions.four .solution b { padding-top: 4px; }
 html[lang="en"] body[data-tech] .procview.pc-card .pv-tabs button { font-size: max(13px, calc(var(--k) * 15)); }   /* 영어 책갈피 이름이 길어 조금 작게 */
 @media (min-width: 981px) { html[lang="en"] body[data-tech] #process { --pv-h: max(280px, calc(var(--ph-h) - var(--k) * 176 - 80px)); } }   /* 영어: 책갈피가 두 줄이 되는 만큼 사진을 조금 낮게 */
+/* 휴대폰 배너: 글씨 조금 크게, 글 묶음은 아래 여백을 배너 높이의 12% 로 띄워 위로 */
+@media (max-width: 560px) {
+  body[data-tech] .page-head, body[data-tech] .page-head.slim { padding-bottom: 48px; }
+  body[data-tech] .page-head h1 { font-size: 46px; }
+  body[data-tech] .page-head h1 small { font-size: 14px; }
+  body[data-tech] .page-head .lead { font-size: 16.5px; }
+  body[data-tech] .head-keys b { font-size: 15.5px; }
+}
+@media (max-width: 360px) {   /* 아주 좁은 휴대폰: 제목 · 상자 글씨는 조금만 */
+  body[data-tech] .page-head h1 { font-size: 42px; }
+  body[data-tech] .head-keys b { font-size: 14.5px; }
+}
+@media (max-width: 560px) and (max-height: 620px) {   /* 키 작은 휴대폰: 영어처럼 글이 길어도 목차 막대가 첫 화면에 */
+  body[data-tech] .page-head, body[data-tech] .page-head.slim { padding-bottom: 24px; }
+  body[data-tech] .page-head h1 { font-size: 38px; }
+  body[data-tech] .head-keys { margin-top: 14px; }
+}
+/* 태블릿 배너 (561~980px): 휴대폰과 같은 방식 — 화면의 약 62% 높이, 글은 한 묶음으로 아래쪽(아래 여백 12%), 글씨 조금 크게 */
+@media (min-width: 561px) and (max-width: 980px) {
+  body[data-tech] { --tb-h: 480px; }
+  body[data-tech] .page-head, body[data-tech] .page-head.slim { min-height: var(--tb-h); align-items: flex-end; padding: 32px 0 calc(var(--tb-h) * .12); }
+  body[data-tech] .page-head h1 { font-size: 64px; }
+  body[data-tech] .page-head h1 small { font-size: 16px; }
+  body[data-tech] .page-head .lead { font-size: 20px; }
+  body[data-tech] .head-keys b { font-size: 19px; }
+}
+
+/* PC 배너 글씨: 화면 폭 하나만 기준으로 부드럽게 (981px = 태블릿 크기 → 1920px = 기준 크기), 설명은 한 줄 */
+@media (min-width: 981px) {
+  body[data-tech] .page-head .crumb { font-size: clamp(13px, 8.82px + 0.4260vw, 17px); margin-bottom: clamp(16px, -2.81px + 1.9169vw, 34px); }
+  body[data-tech] .page-head h1 { font-size: clamp(64px, 5.50px + 5.9638vw, 120px); max-width: none; }
+  body[data-tech] .page-head h1 small { font-size: clamp(16px, 9.73px + 0.6390vw, 22px); margin-bottom: clamp(12px, -2.63px + 1.4909vw, 26px); }
+  body[data-tech] .page-head .lead { font-size: clamp(20px, 9.55px + 1.0650vw, 30px); margin-top: clamp(14px, -2.72px + 1.7039vw, 30px); max-width: none; white-space: nowrap; }
+  body[data-tech] .head-keys { gap: clamp(8px, 3.82px + 0.4260vw, 12px); margin-top: clamp(20px, -9.25px + 2.9819vw, 48px); }
+  body[data-tech] .head-keys li { padding: clamp(10px, 3.73px + 0.6390vw, 16px) clamp(16px, 3.46px + 1.2780vw, 28px) clamp(10px, 3.73px + 0.6390vw, 16px) clamp(12px, 3.64px + 0.8520vw, 20px); }
+  body[data-tech] .head-keys b { font-size: clamp(19px, 13.78px + 0.5325vw, 24px); }
+  html[lang="en"] body[data-tech] .head-keys b { font-size: clamp(14px, 5.64px + 0.8520vw, 22px); }
+  html[lang="en"] body[data-tech] .page-head .lead { white-space: normal; max-width: 34em; }
+}
+
+/* ───── 시공사례 배너: 공법 페이지와 같은 방식 ─────
+   PC : 화면 끝까지 꽉 차게, 첫 화면에 배너 + 공법 막대까지(최대 900px), 글은 세로 가운데 · 글씨는 화면 폭 기준으로 부드럽게
+   태블릿 480px · 휴대폰 400px 고정, 글은 한 묶음으로 아래쪽. 글 왼쪽 선 = 본문 왼쪽 선 */
+body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) { --toc-h: 64px; --ph-h: calc(100vh - var(--head-h) - var(--toc-h)); }
+@supports (height: 100svh) { body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) { --ph-h: calc(100svh - var(--head-h) - var(--toc-h)); } }
+body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head.slim { margin: var(--head-h) 0 0; height: auto; max-height: none; min-height: min(var(--ph-h), 900px); display: flex; align-items: center; padding: 32px 0; }
+body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head .wrap > div { max-width: none; }
+body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head h1 { line-height: 1.1; }
+body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head .head-note.head-bar { border-left-color: #7cc4f5; background: rgba(255,255,255,.12); font-weight: 700; color: #fff; }
+@media (min-width: 981px) {
+  body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head .crumb { font-size: clamp(13px, 8.82px + 0.4260vw, 17px); margin-bottom: clamp(16px, -2.81px + 1.9169vw, 34px); }
+  body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head h1 { font-size: clamp(64px, 5.50px + 5.9638vw, 120px); }
+  body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head h1 small { font-size: clamp(16px, 9.73px + 0.6390vw, 22px); margin-bottom: clamp(12px, -2.63px + 1.4909vw, 26px); }
+  body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head .head-note.head-bar { font-size: clamp(19px, 13.78px + 0.5325vw, 24px); margin-top: clamp(20px, -9.25px + 2.9819vw, 48px); padding: clamp(10px, 3.73px + 0.6390vw, 16px) clamp(16px, 3.46px + 1.2780vw, 28px) clamp(10px, 3.73px + 0.6390vw, 16px) clamp(12px, 3.64px + 0.8520vw, 20px); }
+}
+@media (min-width: 561px) and (max-width: 980px) {
+  body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head.slim { min-height: 480px; align-items: flex-end; padding: 32px 0 58px; }
+  body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head h1 { font-size: 64px; }
+  body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head h1 small { font-size: 16px; }
+  body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head .head-note.head-bar { font-size: 19px; margin-top: 20px; padding: 10px 16px 10px 12px; }
+}
+@media (max-width: 560px) {
+  body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head.slim { min-height: 400px; align-items: flex-end; padding: 28px 0 48px; }
+  body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head .crumb { display: flex !important; margin-bottom: 14px; }
+  body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head h1 { font-size: 46px; }
+  body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head h1 small { font-size: 14px; }
+  body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head .head-note.head-bar { font-size: 15.5px; margin-top: 18px; padding: 9px 12px 9px 11px; }
+}
+@media (max-width: 360px) { body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head h1 { font-size: 42px; } }
+@media (max-width: 560px) and (max-height: 620px) {
+  body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head.slim { padding-bottom: 24px; }
+  body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head h1 { font-size: 38px; }
+}
+body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head .wrap { max-width: 1320px; margin: 0 auto; padding: 0 36px; }   /* 본문과 같은 폭 · 여백 → 글 왼쪽 선 일치 */
+@media (max-width: 760px) { body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head .wrap { padding: 0 20px; } }
+
+/* ───── 세부 페이지 배너 공통 크기표 (공법 5종 · 시공사례): 메인보다 한 단계 작게, 모든 세부 페이지 같은 크기 ─────
+   PC 는 981 → 1920 폭에 따라 부드럽게, 배너 높이 420 → 560px (첫 화면에 배너 + 목차 막대 + 본문 시작) · 태블릿 480 · 휴대폰 400 */
+@media (min-width: 981px) {
+  body[data-tech] .page-head, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head, body[data-tech] .page-head.slim, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head.slim { min-height: min(clamp(420px, 273.74px + 14.9095vw, 560px), var(--ph-h)); }
+  body[data-tech] .page-head .crumb, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head .crumb { font-size: clamp(13px, 10.91px + 0.2130vw, 15px); margin-bottom: clamp(14px, 3.55px + 1.0650vw, 24px); }
+  body[data-tech] .page-head h1, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head h1 { font-size: clamp(52px, 26.93px + 2.5559vw, 76px); }
+  body[data-tech] .page-head h1 small, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head h1 small { font-size: clamp(14px, 9.82px + 0.4260vw, 18px); margin-bottom: clamp(10px, 3.73px + 0.6390vw, 16px); }
+  body[data-tech] .page-head .lead, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head .lead { font-size: clamp(18px, 11.73px + 0.6390vw, 24px); margin-top: clamp(12px, 3.64px + 0.8520vw, 20px); }
+  body[data-tech] .head-keys, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .head-keys { gap: clamp(8px, 5.91px + 0.2130vw, 10px); margin-top: clamp(18px, 3.37px + 1.4909vw, 32px); }
+  body[data-tech] .head-keys li, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .head-keys li { padding: clamp(9px, 4.82px + 0.4260vw, 13px) clamp(14px, 5.64px + 0.8520vw, 22px) clamp(9px, 4.82px + 0.4260vw, 13px) clamp(11px, 5.78px + 0.5325vw, 16px); }
+  body[data-tech] .head-keys b, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .head-keys b, body[data-tech] .page-head .head-note.head-bar, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head .head-note.head-bar { font-size: clamp(16px, 11.82px + 0.4260vw, 20px); }
+  html[lang="en"] body[data-tech] .head-keys b { font-size: clamp(13px, 8.82px + 0.4260vw, 17px); }
+  body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head .head-note.head-bar { margin-top: clamp(18px, 3.37px + 1.4909vw, 32px); padding: clamp(9px, 4.82px + 0.4260vw, 13px) clamp(14px, 5.64px + 0.8520vw, 22px) clamp(9px, 4.82px + 0.4260vw, 13px) clamp(11px, 5.78px + 0.5325vw, 16px); }
+}
+@media (min-width: 561px) and (max-width: 980px) {
+  body[data-tech] .page-head .crumb, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head .crumb { font-size: 13px; }
+  body[data-tech] .page-head h1, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head h1 { font-size: 52px; }
+  body[data-tech] .page-head h1 small, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head h1 small { font-size: 15px; }
+  body[data-tech] .page-head .lead, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head .lead { font-size: 18px; }
+  body[data-tech] .head-keys b, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .head-keys b, body[data-tech] .page-head .head-note.head-bar, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head .head-note.head-bar { font-size: 17px; }
+}
+@media (max-width: 560px) {
+  body[data-tech] .page-head .crumb, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head .crumb { font-size: 13px; }
+  body[data-tech] .page-head h1, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head h1 { font-size: 38px; }
+  body[data-tech] .page-head h1 small, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head h1 small { font-size: 13px; }
+  body[data-tech] .page-head .lead, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head .lead { font-size: 15.5px; }
+  body[data-tech] .head-keys b, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .head-keys b, body[data-tech] .page-head .head-note.head-bar, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head .head-note.head-bar { font-size: 15px; }
+}
+@media (max-width: 360px) { body[data-tech] .page-head h1, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head h1 { font-size: 34px; } }
+@media (max-width: 560px) and (max-height: 620px) { body[data-tech] .page-head h1, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head h1 { font-size: 34px; } }
+
+/* 시공사례 공법 막대: 예전 휴대폰 규칙의 top(머리글 높이)이 relative 에 걸려 목록만 66px 내려가던 오류 */
+.cases-toc #videoFilter { top: auto; }
+
+/* ───── 세부 페이지 배너 시작점 통일: 글은 배너 위에서 정해진 거리에서 시작해 아래로 흐름 (가운데 · 아래 맞춤 안 함)
+   → 글 양이 달라도 경로 · 라벨 · 제목이 모든 세부 페이지에서 같은 자리. 가로는 메인과 같은 양옆 여백(--side) ───── */
+body[data-tech] .page-head, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head, body[data-tech] .page-head.slim, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head.slim { align-items: flex-start; }
+@media (min-width: 981px) { body[data-tech] .page-head, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head, body[data-tech] .page-head.slim, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head.slim { padding: clamp(72px, 30.21px + 4.2599vw, 112px) 0 40px; } }
+@media (min-width: 561px) and (max-width: 980px) { body[data-tech] .page-head, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head, body[data-tech] .page-head.slim, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head.slim { padding: 88px 0 40px; } }
+@media (max-width: 560px) { body[data-tech] .page-head, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head, body[data-tech] .page-head.slim, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head.slim { padding: 64px 0 32px; } }
+@media (max-width: 560px) and (max-height: 620px) { body[data-tech] .page-head, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head, body[data-tech] .page-head.slim, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head.slim { padding: 56px 0 24px; } }
+@media (min-width: 981px) {
+  body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) { --side: max(60px, min(9.5833vw, calc(0.4875 * 100vw - 564px))); }
+  body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) main .wrap, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head .wrap { max-width: none; margin: 0; padding-left: var(--side); padding-right: var(--side); }
+}
+
+/* ───── 배너 종류 두 가지: 공법 배너(공법 5종, 핵심 기술 상자 포함) · 일반 배너(시공사례 등 글만 있는 세부 페이지)
+   글 시작점 · 왼쪽 선 · 글씨 크기는 같고, 태블릿 · 휴대폰 높이만 다름 (공법 480 · 400 / 일반 360 · 320) ───── */
+@media (min-width: 561px) and (max-width: 980px) { body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head.slim { min-height: 360px; } }
+@media (max-width: 560px) { body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head.slim { min-height: 320px; } }
+@media (min-width: 981px) { body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head, body:is([data-page="cases"], [data-page="about"], [data-page="partner"], [data-page="news"], [data-page="contact"]) .page-head.slim { min-height: min(clamp(340px, 235.53px + 10.6496vw, 440px), var(--ph-h)); } }   /* 일반 배너 PC: 340 → 440px (공법 배너 420 → 560) */
+/* 일반 배너는 시공사례 · 회사소개 · 협력기업 · 소식 · 고객지원 공통 (body:is(...) 묶음) */
+
+/* ───── 시공사례: 공법마다 배경색을 나눔 (화면 끝까지 꽉 차는 띠, 가로 스크롤 없이) ───── */
+.vmethod { --vm-bg: #fff; position: relative; padding: 64px 0; background: var(--vm-bg); box-shadow: 0 0 0 100vmax var(--vm-bg); clip-path: inset(0 -100vmax); }
+.vmethod + .vmethod { margin-top: 0; }
+#vm-roof { --vm-bg: #eef3fa; }     /* 루프가드: 옅은 하늘 */
+#vm-wall { --vm-bg: #f6f2ec; }     /* 월터가드: 옅은 베이지 */
+#vm-penter { --vm-bg: #edf5f1; }   /* 펜터가드: 옅은 초록 */
+#vm-road { --vm-bg: #f7f4e6; }     /* 로드가드: 옅은 모래 */
+#vm-poly { --vm-bg: #f2f0f8; }     /* 폴리우레아: 옅은 보라 */
+.cases-title { margin-bottom: 40px; }
+@media (max-width: 760px) { .vmethod { padding: 40px 0; } .cases-title { margin-bottom: 24px; } }
+/* 시공사례 공법 띠: 흰색 · 옅은 회색(메인 첫 화면 배경 #f4f6fa) 번갈아 */
+#vm-roof, #vm-penter, #vm-poly { --vm-bg: #fff; }
+#vm-wall, #vm-road { --vm-bg: #f4f6fa; }
+/* 영상 썸네일: 확대 없이 영상 화면 전부 (16:9 칸이 4:3 썸네일의 검은 띠만 잘라 냄), 마우스를 올리면 살짝만 */
+.vthumb img { transform: none; }
+.vcard:hover .vthumb img { transform: scale(1.05); }
+
+/* 세부 페이지 본문 첫머리 표시 (회사소개의 COMPANY 와 같은 모양): 배너 라벨과 같은 영문 */
+.co-mark { display: block; margin: 0; }
+.co-mark + .h2, .co-mark + h2, .co-mark + blockquote, .co-mark + .vis-statement, .co-mark + .eyebrow { margin-top: 10px; }
+.co-mark + .eyebrow { display: flex; }
+.ceo .co-mark { color: var(--accent); font-size: 17px; font-weight: 700; letter-spacing: .02em; }   /* CEO 글 칸의 p 회색 규칙보다 우선 */
+/* CEO 인사말 사진: 글 첫 줄(CEO MESSAGE)과 윗선 맞춤 · 글 칸과 반반 · 4:3 (원본 5:3 에서 양옆만 조금)
+   1200px 보다 좁으면 사진 위 · 글 아래로 쌓고, 사진은 원본 해상도(877px)를 넘지 않게 880px 까지 */
+.ceo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+.ceo img { aspect-ratio: 4 / 3; object-position: center; }
+@media (max-width: 1199px) {
+  .ceo { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .ceo img { max-width: 720px; }   /* 쌓였을 때 사진이 너무 커져 글이 한참 아래로 밀리지 않게 */
+}
+/* CEO 인사말: CEO MESSAGE · 제목을 사진 위 한 줄 전체로 (다른 세부 페이지와 같은 머리 구성), 아래는 사진 | 글 */
+.ceo { row-gap: 0; }
+.ceo .ceo-head { grid-column: 1 / -1; }
+.ceo .ceo-head blockquote { margin: 10px 0 0; }
+@media (max-width: 1199px) { .ceo > img + div { margin-top: 36px; } }
+
+/* ───── 세부 페이지 본문 시작점 통일: 배너(또는 목차 막대) 아래 ~ 첫 표시(COMPANY 등)까지 같은 거리
+   PC 64 → 96px (화면 폭 따라, 1440 에서 약 80) · 태블릿 64 · 휴대폰 48 ───── */
+@media (min-width: 981px) { body:is([data-page], [data-tech]) main > .page-head + .sec, body:is([data-page], [data-tech]) main > .page-head + .toc + .sec { padding-top: clamp(64px, 30.57px + 3.4079vw, 96px); } }
+@media (min-width: 561px) and (max-width: 980px) { body:is([data-page], [data-tech]) main > .page-head + .sec, body:is([data-page], [data-tech]) main > .page-head + .toc + .sec { padding-top: 64px; } }
+@media (max-width: 560px) { body:is([data-page], [data-tech]) main > .page-head + .sec, body:is([data-page], [data-tech]) main > .page-head + .toc + .sec { padding-top: 48px; } }
+body:is([data-page], [data-tech]) main > .page-head ~ .sec:first-of-type .wrap > :first-child, .ceo .ceo-head { margin-top: 0; }
+body[data-tech] #why .rv > .h2:first-child { margin-top: 0; }   /* 공법 페이지 첫 제목도 다른 세부 페이지와 같은 시작점 */
+.ceo .ceo-head blockquote { text-wrap: balance; word-break: keep-all; }   /* PC 는 한 줄, 좁으면 균형 있게 두 줄 */
+body[data-tech] #why .co-mark + .h2 { margin-top: 10px; }
+/* 공법 페이지 PC '문제 원인': 영문 표시를 1번째 줄로 넣고 나머지를 한 줄씩 내림 (사진은 영문 표시와 같은 선에서 시작) */
+@media (min-width: 981px) {
+  body[data-tech] .why .co-mark { grid-column: 1; grid-row: 1; }
+  body[data-tech] .why .h2 { grid-row: 2; }
+  body[data-tech] .why .lead { grid-row: 3; }
+  body[data-tech] .why .causes-label { grid-row: 4; }
+  body[data-tech] .why .causes { grid-row: 5; }
+  body[data-tech] .why-photos, body[data-tech] .why-photos.stack, body[data-tech] .why-photos:not(.one):not(.stack) { grid-row: 1 / 5; }
+}
+
+/* ───── 세부 페이지 본문 리듬 통일 (첫 구간 위 여백은 위 '본문 시작점' 규칙이 우선)
+   ① 구간 위아래 여백 PC 96 · 태블릿 72 · 휴대폰 56 (공법 시공 과정 구간은 한 화면 맞춤이라 제외)
+   ② 제목 묶음 → 첫 내용 PC 48 · 태블릿 40 · 휴대폰 28
+   ③ 본문 큰 제목 PC 30 → 44px (화면 폭 따라) · 태블릿 30 · 휴대폰 26 ───── */
+body:is([data-page], [data-tech]) main > .sec:not(:where(#process)) { padding-top: 96px; padding-bottom: 96px; }
+body:is([data-page], [data-tech]) main .sec-head, body:is([data-page], [data-tech]) main .co-head, body:is([data-page], [data-tech]) main .hx-head, body:is([data-page], [data-tech]) main .inq-head, body:is([data-page], [data-tech]) main .cases-title { margin-bottom: 48px; }
+body:is([data-page], [data-tech]) main .h2, body:is([data-page], [data-tech]) main .cases-title { font-size: clamp(30px, 15.37px + 1.4909vw, 44px); line-height: 1.3; }
+@media (max-width: 980px) {
+  body:is([data-page], [data-tech]) main > .sec:not(:where(#process)) { padding-top: 72px; padding-bottom: 72px; }
+  body:is([data-page], [data-tech]) main .sec-head, body:is([data-page], [data-tech]) main .co-head, body:is([data-page], [data-tech]) main .hx-head, body:is([data-page], [data-tech]) main .inq-head, body:is([data-page], [data-tech]) main .cases-title { margin-bottom: 40px; }
+  body:is([data-page], [data-tech]) main .h2, body:is([data-page], [data-tech]) main .cases-title { font-size: 30px; }
+}
+@media (max-width: 560px) {
+  body:is([data-page], [data-tech]) main > .sec:not(:where(#process)) { padding-top: 56px; padding-bottom: 56px; }
+  body:is([data-page], [data-tech]) main .sec-head, body:is([data-page], [data-tech]) main .co-head, body:is([data-page], [data-tech]) main .hx-head, body:is([data-page], [data-tech]) main .inq-head, body:is([data-page], [data-tech]) main .cases-title { margin-bottom: 28px; }
+  body:is([data-page], [data-tech]) main .h2, body:is([data-page], [data-tech]) main .cases-title { font-size: 26px; }
+}
+
+/* ───── 세부 페이지 본문 시작점 통일 (다시: 구간 여백 규칙보다 뒤): 배너(또는 목차 막대) 아래 ~ 첫 표시(COMPANY 등)까지 같은 거리
+   PC 64 → 96px (화면 폭 따라, 1440 에서 약 80) · 태블릿 64 · 휴대폰 48 ───── */
+@media (min-width: 981px) { body:is([data-page], [data-tech]) main > .page-head + .sec, body:is([data-page], [data-tech]) main > .page-head + .toc + .sec { padding-top: clamp(64px, 30.57px + 3.4079vw, 96px); } }
+@media (min-width: 561px) and (max-width: 980px) { body:is([data-page], [data-tech]) main > .page-head + .sec, body:is([data-page], [data-tech]) main > .page-head + .toc + .sec { padding-top: 64px; } }
+@media (max-width: 560px) { body:is([data-page], [data-tech]) main > .page-head + .sec, body:is([data-page], [data-tech]) main > .page-head + .toc + .sec { padding-top: 48px; } }
+
+/* 통일 규칙이 페이지별 옛 규칙(공법 페이지 구간 · 회사소개 · 고객지원 · 시방서)에 밀리지 않게 우선순위를 올림 */
+body:is([data-page], [data-tech]) main .sec-head + *, body:is([data-page], [data-tech]) main .co-head + *, body:is([data-page], [data-tech]) main .hx-head + *, body:is([data-page], [data-tech]) main .inq-head + *, body:is([data-page], [data-tech]) main .cases-title + * { margin-top: 0 !important; }
+body:is([data-page], [data-tech]) main .sec-head > :last-child, body:is([data-page], [data-tech]) main .co-head > :last-child, body:is([data-page], [data-tech]) main .hx-head > :last-child, body:is([data-page], [data-tech]) main .inq-head > :last-child { margin-bottom: 0 !important; }
+@media (min-width: 981px) {
+  body:is([data-page], [data-tech]) main > .sec:not(:where(#process)) { padding-top: 96px !important; padding-bottom: 96px !important; }
+  body:is([data-page], [data-tech]) main > .page-head + .sec, body:is([data-page], [data-tech]) main > .page-head + .toc + .sec { padding-top: clamp(64px, 30.57px + 3.4079vw, 96px) !important; }
+  body:is([data-page], [data-tech]) main .sec-head, body:is([data-page], [data-tech]) main .co-head, body:is([data-page], [data-tech]) main .hx-head, body:is([data-page], [data-tech]) main .inq-head, body:is([data-page], [data-tech]) main .cases-title { margin-bottom: 48px !important; }
+}
+@media (min-width: 561px) and (max-width: 980px) {
+  body:is([data-page], [data-tech]) main > .sec:not(:where(#process)) { padding-top: 72px !important; padding-bottom: 72px !important; }
+  body:is([data-page], [data-tech]) main > .page-head + .sec, body:is([data-page], [data-tech]) main > .page-head + .toc + .sec { padding-top: 64px !important; }
+  body:is([data-page], [data-tech]) main .sec-head, body:is([data-page], [data-tech]) main .co-head, body:is([data-page], [data-tech]) main .hx-head, body:is([data-page], [data-tech]) main .inq-head, body:is([data-page], [data-tech]) main .cases-title { margin-bottom: 40px !important; }
+}
+@media (max-width: 560px) {
+  body:is([data-page], [data-tech]) main > .sec:not(:where(#process)) { padding-top: 56px !important; padding-bottom: 56px !important; }
+  body:is([data-page], [data-tech]) main > .page-head + .sec, body:is([data-page], [data-tech]) main > .page-head + .toc + .sec { padding-top: 48px !important; }
+  body:is([data-page], [data-tech]) main .sec-head, body:is([data-page], [data-tech]) main .co-head, body:is([data-page], [data-tech]) main .hx-head, body:is([data-page], [data-tech]) main .inq-head, body:is([data-page], [data-tech]) main .cases-title { margin-bottom: 28px !important; }
+}

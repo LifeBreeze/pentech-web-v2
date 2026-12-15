@@ -295,7 +295,8 @@ function vcard(id, showCat) {
   var v = videoById(id);
   if (!v) return '';
   return '<a class="vcard" href="https://www.youtube.com/watch?v=' + id + '" data-video="' + id + '">' +
-    '<span class="vthumb"><img src="' + ytThumb(id) + '" alt="" loading="lazy"></span>' +
+    // 고화질 썸네일(1280px)을 먼저, 없는 영상(유튜브가 120px 회색 그림을 줌)은 기본 썸네일로
+    '<span class="vthumb"><img src="https://img.youtube.com/vi/' + id + '/maxresdefault.jpg" data-fb="' + ytThumb(id) + '" alt="" loading="lazy" onload="if(this.naturalWidth<=120&&this.dataset.fb){this.src=this.dataset.fb;this.removeAttribute(\'data-fb\')}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.removeAttribute(\'data-fb\')}"></span>' +
     '<span><p>' + esc(v[3]) + '</p>' + (showCat ? '<small>' + esc(v[1]) + '</small>' : '') + '</span></a>';
 }
 

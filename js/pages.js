@@ -117,8 +117,11 @@ function initCases() {
   function spy() {
     if (PH.matches) return;   // 휴대폰은 누른 항목에 고정
     if (lock) { clearTimeout(idle); idle = setTimeout(unlock, 160); return; }   // 바를 눌러 내려가는 동안은 표시 고정, 스크롤이 멈추면 풀림
-    var y = offset() + 8, c = 'all';
-    $$('.vmethod', box).forEach(function (m) { if (m.getBoundingClientRect().top <= y) c = m.getAttribute('data-cat'); });
+    // 기준선 = 분류 바 아래 ~ 화면 아래의 가운데: 화면 가운데쯤에 와 있는 공법의 분류를 표시 (펜터가드가 가운데면 '바닥재')
+    var y = (offset() + window.innerHeight) / 2, c = 'all', all = $$('.vmethod', box);
+    all.forEach(function (m) { if (m.getBoundingClientRect().top <= y) c = m.getAttribute('data-cat'); });
+    var last = all[all.length - 1];   // 맨 아래까지 내리면 마지막 공법
+    if (last && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2 && last.getBoundingClientRect().top < window.innerHeight) c = last.getAttribute('data-cat');
     cur = c; mark(c);
   }
   window.addEventListener('scroll', spy, { passive: true });

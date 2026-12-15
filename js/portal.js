@@ -318,8 +318,9 @@ window.initPage = function () {
     sec.style.setProperty('--ex', '0px');
     if (!PC.matches) { sec.classList.remove('is-fill'); return; }
     sec.classList.add('is-fill');
-    var im = card.querySelector('.im'), tx = card.querySelector('.tx');
-    var extra = card.clientHeight - im.offsetHeight - tx.offsetHeight;
+    // 카드 묶음 칸 높이 - 카드 높이 (카드 줄은 글이 가장 긴 카드에 맞춰짐 → 넘치지 않음)
+    var grid = sec.querySelector('.ptl-sol-grid');
+    var extra = grid.clientHeight - card.offsetHeight;
     sec.style.setProperty('--ex', Math.max(0, extra).toFixed(1) + 'px');
   }
   function soon() { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); }

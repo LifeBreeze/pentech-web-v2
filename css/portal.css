@@ -844,3 +844,16 @@ html[lang="en"] .ptl-regions li > span:first-child { white-space: nowrap; }
 .ptl-ai-ph figcaption { left: auto; bottom: auto; top: calc(var(--u) * 18); right: calc(var(--u) * 18); padding: calc(var(--u) * 6) calc(var(--u) * 10); background: rgba(11,16,64,.6); color: rgba(255,255,255,.92); }
 /* 아래 특허 글씨 자리가 비었으니 이벤트 칸을 사진 아래쪽에 붙임 (양옆과 같은 24u) */
 .ptl-ai-ev { bottom: calc(var(--u) * 24); }
+
+/* ───── 화면이 세로로 상대적으로 길 때 (1024 × 768 같은 4 : 3 화면) ─────
+   ① 첫 화면 이벤트 영상: 남는 높이를 받아도 폭의 50% (190u) 까지만 길어짐 — 넘는 높이는 오른쪽 줄 사이 간격이 나눠 가짐
+   ② 첫 화면 아래 화살표: 남는 높이의 25% (최대 40px) 만큼 화면 아래끝에서 띄움
+   ③ 핵심 솔루션 카드 사진: 카드 폭의 85% 까지만 길어지고, 카드 묶음은 남은 칸 가운데 (아래 여백 확보) */
+@media (min-width: 981px) {
+  .ptl.is-fill .ptl-event { height: min(calc(var(--u) * 146 + var(--ex, 0px) * 0.7), calc(var(--u) * 190)); }
+  .ptl.is-fill .ptl-right { gap: calc(var(--u) * 20 + var(--ex, 0px) * 0.1 + max(0px, var(--ex, 0px) * 0.7 - var(--u) * 44) / 2); }
+  .ptl.is-fill .ptl-down { margin-bottom: min(calc(var(--ex, 0px) * 0.25), 40px); }
+  #ptlSol .card { container-type: inline-size; }
+  #ptlSol.is-fill .im { height: min(calc(var(--u) * 189 + var(--ex, 0px) * 0.6), max(calc(var(--u) * 189), 85cqi)); }
+  #ptlSol.is-fill .ptl-sol-grid { align-content: center; }
+}

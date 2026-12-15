@@ -36,6 +36,7 @@ window.initPage = function () {
   /* 왜 문제인가 */
   var p = t.problem;
   h += '<section class="sec" id="why"><div class="wrap why' + (p.photos.length ? '' : ' why-solo') + '"><div class="rv">' + eb('문제 원인') +
+    '<p class="co-mark">' + esc(t.en.toUpperCase()) + '</p>' +   // 다른 세부 페이지처럼 본문 첫머리에 영문 이름
     '<h2 class="h2">' + esc(p.title) + '</h2><p class="lead">' + esc(p.text) + '</p>' +
     '<p class="causes-label" style="margin-top:28px;font-weight:800">' + esc(p.label) + '</p>' +
     '<ol class="causes" style="margin-top:10px">' + p.items.map(function (c, i) {
