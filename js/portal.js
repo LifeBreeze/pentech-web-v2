@@ -54,17 +54,79 @@
     var placeRaf = 0;
     window.addEventListener('resize', function () { cancelAnimationFrame(placeRaf); placeRaf = requestAnimationFrame(place); });
     dots.forEach(function (d, j) {
-      d.addEventListener('click', function () { go(j); });
-      d.addEventListener('animationend', function (e) { if (e.animationName === 'ptlFill' && !reduce && j === i) go(i + 1); });
+      d.addEventListener('click', function () { slideGo(j, j > i ? 1 : -1); });
+      d.addEventListener('animationend', function (e) { if (e.animationName === 'ptlFill' && !reduce && j === i) slideGo(i + 1, 1); });
     });
     // 마우스를 올려 두면 막대 멈춤 (원래 메인처럼)
     var hold = function (on) { box.classList.toggle('hold', on); };
     box.addEventListener('mouseenter', function () { hold(true); });
     box.addEventListener('mouseleave', function () { hold(false); });
     box.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowLeft') { e.preventDefault(); go(i - 1); }
-      if (e.key === 'ArrowRight') { e.preventDefault(); go(i + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); slideGo(i - 1, -1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); slideGo(i + 1, 1); }
     });
+    // 옆으로 밀면 다음 · 이전 배너로 (손가락 · 마우스 모두). 미는 동안 배너가 손가락을 따라 움직이고 옆 배너가 함께 들어옴
+    // 40px 넘게 밀고 놓으면 옆 배너로 넘어가고, 덜 밀면 제자리로. 세로로 미는 건 그대로 화면 스크롤
+    // 배너 빈 곳을 눌러도 페이지로 이동하지 않음 ('회사소개 보기' 같은 링크는 그대로)
+    var n = slides.length, sx = 0, sy = 0, dx = 0, down = false, drag = false, moved = false, peek = null, dir = 0;
+    var EASE = 'transform .45s cubic-bezier(.22,.7,.2,1)';
+    var put = function (el, x, anim) { el.style.transition = anim ? EASE : 'none'; el.style.transform = 'translateX(' + x + 'px)'; el.style.opacity = '1'; el.style.visibility = 'visible'; };
+    var free = function (el) {
+      if (!el) return;
+      el.style.transition = 'none'; el.style.transform = ''; el.style.opacity = ''; el.style.visibility = '';
+      requestAnimationFrame(function () { el.style.transition = ''; });
+    };
+    // 자동 넘김 · 막대 누르기 · 화살표 키도 옆으로 미끄러져 넘어감 (d = 1 이면 다음 배너가 오른쪽에서, -1 이면 왼쪽에서 들어옴)
+    // 같은 막대를 다시 누르면 지금처럼 그 배너 막대가 처음부터 다시 차오름. 움직임 줄이기 설정이면 바로 바뀜
+    function slideGo(k, d) {
+      k = (k + n) % n;
+      if (k === i || reduce) { go(k); return; }
+      var cur = slides[i], nxt = slides[k], w = box.clientWidth;
+      put(cur, 0, false); put(nxt, d * w, false);
+      void box.offsetWidth;
+      put(cur, -d * w, true); put(nxt, 0, true);
+      go(k);
+      setTimeout(function () { free(cur); free(nxt); }, 470);
+    }
+    box.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      down = true; drag = false; moved = false; dx = 0; sx = e.clientX; sy = e.clientY;
+    });
+    box.addEventListener('pointermove', function (e) {
+      if (!down) return;
+      dx = e.clientX - sx;
+      var dy = e.clientY - sy;
+      if (!drag) {
+        if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return;
+        drag = moved = true; hold(true);
+        try { box.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      var d = dx < 0 ? 1 : -1, p = slides[(i + d + n) % n];
+      if (peek && peek !== p) free(peek);
+      peek = p; dir = d;
+      put(slides[i], dx, false);
+      put(p, dx + d * box.clientWidth, false);
+    });
+    var end = function () {
+      if (!down) return;
+      down = false;
+      if (!drag) return;
+      drag = false; hold(false);
+      var cur = slides[i], nxt = peek, w = box.clientWidth;
+      if (Math.abs(dx) > 40 && nxt) {
+        put(cur, -dir * w, true); put(nxt, 0, true);
+        go(i + dir);
+        setTimeout(function () { free(cur); free(nxt); }, 470);
+      } else {
+        put(cur, 0, true); if (nxt) put(nxt, dir * w, true);
+        setTimeout(function () { free(cur); free(nxt); }, 470);
+      }
+      peek = null;
+    };
+    box.addEventListener('pointerup', end);
+    box.addEventListener('pointercancel', end);
+    box.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);   // 밀고 난 뒤 링크가 눌리지 않게
+    box.addEventListener('dragstart', function (e) { e.preventDefault(); });
     go(0);
   }
 
@@ -84,23 +146,6 @@ window.initPage = function () {
   var self = location.pathname.split('/').pop() || 'index.html';
   [].forEach.call(document.querySelectorAll('.head .logo, .foot .logo'), function (a) { a.setAttribute('href', self); });
 };
-
-/* 큰 배너: 빈 곳을 눌러도 지금 보이는 배너의 링크('회사소개 보기' 등)로 이동. 넘김 점 · 링크를 누른 건 그대로 */
-(function () {
-  var box = document.getElementById('ptlBanner');
-  if (!box) return;
-  box.addEventListener('click', function (e) {
-    if (e.target.closest('a, button')) return;
-    var link = box.querySelector('.ptl-slide.on .ptl-more');
-    if (!link) return;
-    if (e.ctrlKey || e.metaKey) window.open(link.href, '_blank'); else location.href = link.href;
-  });
-  box.addEventListener('keydown', function (e) {
-    if (e.key !== 'Enter' || e.target !== box) return;
-    var link = box.querySelector('.ptl-slide.on .ptl-more');
-    if (link) location.href = link.href;
-  });
-})();
 
 /* 첫 화면 ↔ 핵심 솔루션 화면: 아래 화살표 버튼을 누르거나, PC 에서 첫 화면에서 아래로 어느 정도 굴리면 솔루션 화면이 머리글 아래에 통째로 보이게.
    솔루션 화면 맨 위에서 위로 굴리면 첫 화면으로. 그 아래(바닥글)는 보통 스크롤 */

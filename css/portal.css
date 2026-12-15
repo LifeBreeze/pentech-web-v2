@@ -790,3 +790,14 @@ body.is-portal { --k: 1px; --u: 1px; }
 @media (min-width: 561px) and (max-width: 980px) {
   .ptl-banner .ptl-copy, .ptl-banner .ptl-dots { --u: max(0.55px, min(calc(100cqh / 470.7), calc(100cqi / 642))); }
 }
+/* 휴대폰 배너 순서 막대: 비율로 줄이지 않고 손가락 기준 크기로. 쉬는 막대 24px · 사이 10px · 누르는 높이 32px
+   (보이는 막대 3px 는 누르는 영역 위쪽 6px 자리, 양옆으로 5px 씩 더 눌림), 링크는 보이는 막대 위 6px */
+@media (max-width: 560px) {
+  .ptl-dots { bottom: 2px; gap: 10px; column-gap: 10px; }
+  .ptl-dots button { width: 24px; height: 32px; }
+  .ptl-dots button::after { top: 6px; height: 3px; }
+  .ptl-dots button::before { left: -5px; right: -5px; }
+  .ptl-copy { bottom: 34px; }
+}
+/* 큰 배너: 눌러도 페이지로 이동하지 않으니 손가락 모양 커서 없앰, 옆으로 밀어 넘길 수 있게 (세로 스크롤은 그대로) */
+.ptl-banner { cursor: auto; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
