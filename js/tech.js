@@ -267,7 +267,7 @@ function initProc(t) {
     if (!cur || !pcOn()) { ind.style.display = 'none'; return; }
     var pr = pv.getBoundingClientRect(), r = cur.getBoundingClientRect(), last = !cur.parentNode.nextElementSibling;
     ind.style.display = ''; ind.style.left = (r.left - pr.left) + 'px'; ind.style.width = r.width + 'px';
-    ind.style.top = (r.top - pr.top) + 'px'; ind.style.height = r.height + 'px'; ind.style.borderRadius = last ? '0 0 22px 22px' : '0';
+    ind.style.top = (r.top - pr.top) + 'px'; ind.style.height = r.height + 'px'; ind.style.borderRadius = '0';
     if (from && ind.animate && !CALM.matches) ind.animate([{ top: from.top + 'px', height: from.h + 'px' }, { top: (r.top - pr.top) + 'px', height: r.height + 'px' }], { duration: 340, easing: 'cubic-bezier(.3,.7,.2,1)' });
   }
   function crossFade(src) {   // PC 루프가드: 전 사진이 새 사진 위에서 서서히 사라짐 (사진은 미리 받아 둠)

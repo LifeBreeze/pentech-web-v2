@@ -15,7 +15,7 @@ function setLang(l) {
 }
 
 /* 모든 페이지 공통: 머리 · 푸터 · ☰ · 맨 위로 · 사진 크게 보기 · 영상 창 · 나타나기 효과 */
-document.documentElement.classList.add('js');
+document.documentElement.classList.add('js', 'navy-head');   // navy-head: 모든 페이지 같은 남색 머리글 (style.css 맨 끝)
 
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function $(s, el) { return (el || document).querySelector(s); }
