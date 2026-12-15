@@ -2,6 +2,7 @@
 window.initPage = function () {
   var m = /[?&]id=(\w+)/.exec(location.search);
   var t = techById(m ? m[1] : 'roof') || TECH[0];
+  document.body.setAttribute('data-tech', t.id);   /* 공법별 CSS (배너 · 여백) 를 고를 수 있게 */
   document.title = t.name + ' (' + t.area + ') — (주)펜테크 | 리디자인 시안';
   var IMGB = IMG;
   var no = 0;
@@ -15,8 +16,10 @@ window.initPage = function () {
   h += '<section class="page-head" style="--banner:url(\'' + new URL(hd(t.banner), location.href).href + '\')"><div class="wrap"><div>' +
     '<nav class="crumb" aria-label="현재 위치"><a href="index.html">홈</a><span><a href="tech.html?id=roof">기술공법</a></span><span>' + t.name + '</span></nav>' +
     '<h1 class="rv-h"><small>' + t.en.toUpperCase() + ' · ' + t.area + '</small>' + t.name + '</h1>' +
-    '<p class="lead rv-h">' + esc(t.lead) + '</p>' +
-    '<p class="define">' + t.define + '</p></div></div></section>';
+    '<p class="lead rv-h">' + esc(t.headLead || t.lead) + '</p>' +
+    (t.keys && t.keys.length
+      ? '<ul class="head-keys">' + t.keys.map(function (k) { return '<li><b>' + esc(k[0]) + '</b></li>'; }).join('') + '</ul>'
+      : '<p class="define">' + t.define + '</p>') + '</div></div></section>';
 
   /* 페이지 안 목차 */
   var toc = [['why', '문제 원인'], ['method', '공법 개요'], ['keys', '핵심 기술'], ['process', '시공 과정'], ['cases', '적용 사례'], ['perf', '성능 · 특허']];
@@ -82,7 +85,7 @@ window.initPage = function () {
 
   /* 시공 과정: 큰 사진 하나 + 차수 목록. 사진을 누르면 다음 단계로 넘어간다 */
   h += '<section class="sec alt" id="process"><div class="wrap"><div class="sec-head rv"><div>' + eb('시공 과정') +
-    '<h2 class="h2">사진을 눌러 공정을 따라가 보세요</h2><p class="lead">차수를 고르거나, 사진을 누르면 다음 단계로 넘어갑니다. 마지막은 시공 완료입니다.</p></div></div>' +
+    '<h2 class="h2">' + esc(t.name + ' 시공 과정') + '</h2><p class="lead">' + '차수를 고르거나, 사진을 누르면 다음 단계로 넘어갑니다.' + '</p></div></div>' +
     '<div id="procBox" class="rv"></div></div></section>';
 
   /* 적용 사례 */
@@ -127,7 +130,7 @@ window.initPage = function () {
   h += '<section class="sec tight"><div class="wrap"><div class="sec-head rv" style="margin-bottom:30px"><h2 class="h3">다른 곳도 문제인가요?</h2></div>' +
     '<div class="solutions four rv" aria-label="다른 공법">' +
     TECH.filter(function (x) { return x.id !== t.id; }).map(function (x) {
-      return '<a class="solution" href="tech.html?id=' + x.id + '" style="--c:' + x.color + '"><img src="' + x.card + '" alt="" loading="lazy"><div><small><span class="so-pre">다른 공법 ·</span>' + x.where + '</small><b>' + x.name + '</b></div></a>';
+      return '<a class="solution" href="tech.html?id=' + x.id + '" style="--c:' + x.color + '"><img src="' + x.card + '" alt="" loading="lazy"><div><small>' + x.where + '</small><b>' + x.name + '</b></div></a>';
     }).join('') + '</div></div></section>';
 
   /* 상담 띠 */
@@ -151,6 +154,7 @@ function fitWhy() {
   box.style.width = ''; box.style.marginTop = ''; box.style.gridTemplateColumns = '';
   imgs.forEach(function (m) { m.style.height = ''; m.style.objectFit = ''; });
   if (window.innerWidth <= 980) return;
+  if (document.body.hasAttribute('data-tech')) return;   // 공법 페이지: 사진 칸 높이는 CSS 가 글 묶음에 맞춤
   if (imgs.some(function (m) { return !m.naturalWidth; })) return;          // 사진을 다 받은 뒤에 계산
   var n = phs.length, sumR = 0;
   imgs.forEach(function (m) { sumR += m.naturalHeight / m.naturalWidth; });
@@ -222,7 +226,7 @@ function initProc(t) {
      이 방식에서는 사진 위 예전 제목줄 · 이전/다음 · 선택창을 CSS로 숨김. PC에서는 pv-stage · pv-pic 이 display: contents 라 예전 그대로 */
   var OVL = true, PHONE = window.matchMedia('(max-width: 760px)');
   /* PC(981px 이상) 시안 · 지금은 루프가드만: 왼쪽도 휴대폰과 같은 카드, 오른쪽 단계 목록에 작은 사진. 태블릿(761~980)은 예전 그대로 */
-  var PCCARD = t.id === 'roof', WIDE = window.matchMedia('(min-width: 981px)');
+  var PCCARD = true,   /* 공법 5종 모두 루프가드와 같은 시공 과정 카드 */ WIDE = window.matchMedia('(min-width: 981px)');
   function cardOn() { return PHONE.matches || (PCCARD && WIDE.matches); }
   var ARR = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function stepName(s) {   // '1차 공정 | 단계 이름' (완료 사진은 '시공 완료')
@@ -371,7 +375,8 @@ function initProc(t) {
     function top(el) { var y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; }
     steps.style.alignSelf = 'start';
     steps.style.marginTop = Math.max(0, top(photo) - top(steps)) + 'px';
-    steps.style.height = photo.offsetHeight + 'px';
+    var natural = steps.offsetHeight;                                          // 목록 글이 사진보다 길면 잘리지 않게 목록 높이를 따름
+    steps.style.height = Math.max(photo.offsetHeight, natural) + 'px';
     steps.style.gridAutoRows = '1fr';
     placeInd();
   }
