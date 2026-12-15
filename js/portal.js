@@ -215,7 +215,11 @@ window.initPage = function () {
   function topOf(el) { return Math.round(el.getBoundingClientRect().top + window.scrollY - headH()); }
   function points() {
     var maxY = document.documentElement.scrollHeight - window.innerHeight, a = [0];
-    pages.forEach(function (el) { a.push(Math.min(topOf(el), maxY)); });
+    pages.forEach(function (el) {
+      a.push(Math.min(topOf(el), maxY));
+      var over = el.offsetHeight - (window.innerHeight - headH());   // 화면보다 긴 화면(영어 등)은 그 아래끝에도 한 번 멈춤
+      if (over > 40) a.push(Math.min(topOf(el) + over, maxY));
+    });
     a.push(maxY);
     return a.filter(function (v, i) { return i === 0 || v > a[i - 1] + 2; });
   }
@@ -269,8 +273,11 @@ window.initPage = function () {
     var top = rows.slice(0, 6), rest = rows.slice(6).reduce(function (s, r) { return s + r[1]; }, 0);
     if (rest) top.push(['그 외 지역', rest]);
     var max = top[0][1];
+    // 영어 화면: 메인 막대 그래프만 짧은 영어 지역 이름 (협력기업 페이지는 긴 이름 그대로)
+    var SHORT = { '경상남도': 'Gyeongnam', '경상북도': 'Gyeongbuk', '충청남도': 'Chungnam', '충청북도': 'Chungbuk', '전라남도': 'Jeonnam', '전라북도': 'Jeonbuk', '그 외 지역': 'Others' };
+    var nm = function (k) { return (typeof LANG !== 'undefined' && LANG === 'en' && SHORT[k]) ? SHORT[k] : k; };
     document.getElementById('ptlRegions').innerHTML = top.map(function (r, i) {
-      return '<li style="--n:' + i + '"><span>' + r[0] + '</span><span class="bar"><i style="--w:' + (r[1] / max * 100).toFixed(1) + '%"></i></span><em>' + r[1] + '</em></li>';
+      return '<li style="--n:' + i + '"><span>' + nm(r[0]) + '</span><span class="bar"><i style="--w:' + (r[1] / max * 100).toFixed(1) + '%"></i></span><em>' + r[1] + '</em></li>';
     }).join('');
     var a = document.getElementById('ptlPartnerN'), b = document.getElementById('ptlPartnerN2');
     if (a) a.firstChild.nodeValue = n; if (b) b.textContent = n;
