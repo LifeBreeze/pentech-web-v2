@@ -156,7 +156,7 @@ window.initPage = function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var busy = false, acc = 0, accT = 0;
   function headH() { var h = document.querySelector('.head'); return h ? h.offsetHeight : 0; }
-  function solTop() { return Math.round(sol.getBoundingClientRect().top + window.scrollY - headH()); }
+  function solTop() { return Math.floor(sol.getBoundingClientRect().top + window.scrollY - headH()); }
   var DUR = 800;                                          // 화면이 넘어가는 시간 (ms)
   function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }   // 천천히 출발 → 빠르게 → 천천히 도착
   function go(y) {
@@ -212,7 +212,7 @@ window.initPage = function () {
   }
   /* 한 번 굴리면 한 화면씩: 첫 화면 → 핵심 솔루션 → AI 외벽 진단 → 특허 · 인증 · 협력기업 → 바닥글(맨 아래) */
   var pages = [sol, document.getElementById('ptlAi'), document.getElementById('ptlTrust')].filter(Boolean);
-  function topOf(el) { return Math.round(el.getBoundingClientRect().top + window.scrollY - headH()); }
+  function topOf(el) { return Math.floor(el.getBoundingClientRect().top + window.scrollY - headH()); }
   function points() {
     var maxY = document.documentElement.scrollHeight - window.innerHeight, a = [0];
     pages.forEach(function (el) {
@@ -298,6 +298,9 @@ window.initPage = function () {
     if (!PC.matches) return;
     var cs = getComputedStyle(sec);
     var room = sec.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    // 세로로 긴 화면: 내용이 늘어나는 높이에 상한 (portal.css 의 max-height), 나머지는 위아래 여백
+    var cap = parseFloat(getComputedStyle(grid).maxHeight);
+    if (cap > 0) room = Math.min(room, cap);
     var extra = Math.max(0, room - grid.getBoundingClientRect().height);
     sec.style.setProperty('--ex', extra.toFixed(1) + 'px');
     sec.classList.add('is-fill');

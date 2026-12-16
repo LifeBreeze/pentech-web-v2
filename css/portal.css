@@ -857,3 +857,16 @@ html[lang="en"] .ptl-regions li > span:first-child { white-space: nowrap; }
   #ptlSol.is-fill .im { height: min(calc(var(--u) * 189 + var(--ex, 0px) * 0.6), max(calc(var(--u) * 189), 85cqi)); }
   #ptlSol.is-fill .ptl-sol-grid { align-content: center; }
 }
+
+/* ───── 세로로 긴 화면 (4 : 3 · 5 : 4 등) 실무 방식: 내용은 기준 화면 비율을 지키고 최대 10% 까지만 늘어남,
+   남는 세로는 위아래 여백으로 똑같이 나눔 (내용 묶음을 화면 가운데에)
+   기준 화면 1920 × 940 에서 첫 화면 내용 827 · 나머지 화면 내용 792 (× --k) ───── */
+@media (min-width: 981px) {
+  .ptl.is-fill { justify-content: center; }
+  .ptl > .ptl-grid { max-height: calc(var(--k) * 910); }
+  .ptl-sol, .ptl-pg { justify-content: center !important; }
+  #ptlSol > .wrap, #ptlAi > .wrap, #ptlTrust > .wrap { max-height: calc(var(--k) * 871); }
+}
+
+/* 에어레카(어두운) 화면 아래끝: 화면 배율 · 소수점 높이 때문에 다음 흰 화면이 1 ~ 2px 비쳐 흰 줄로 보이지 않게, 어두운 바탕을 아래로 3px 더 이어 둠 */
+#ptlAi { position: relative; z-index: 1; box-shadow: 0 3px 0 rgb(8, 10, 34); }

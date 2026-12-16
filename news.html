@@ -6,7 +6,7 @@
 <title>소식 — (주)펜테크 | 리디자인 시안</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="css/style.css?v=20261216-t58">
+<link rel="stylesheet" href="css/style.css?v=20261216-t67">
 </head>
 <body data-page="news">
 <main>
@@ -19,27 +19,28 @@
   </section>
   <section class="sec tight" id="press">
     <div class="wrap">
-      <div class="sec-head"><div><p class="co-mark">NEWS</p><h2 class="h2">공식 보도로 만나는 펜테크</h2></div><p class="muted">기사를 누르면 기사 전문을 볼 수 있습니다.</p></div>
-      <div class="ngrid" id="newsGrid"></div>
-      <nav class="pager" id="pager" aria-label="쪽 번호"></nav>
+      <div class="sec-head"><div><p class="co-mark">NEWS</p><h2 class="h2">공식 보도로 만나는 펜테크</h2></div></div>
+      <div id="newsLead"></div>
+      <div class="ntopics" id="newsTopics" role="group" aria-label="주제로 거르기"></div>
+      <div id="newsGroups"></div>
     </div>
   </section>
-  <section class="sec tight alt" id="channels">
+  <section class="nchan-sec" id="channels" aria-label="채널">
     <div class="wrap">
-      <div class="sec-head"><div><span class="eyebrow">채널</span><h2 class="h2">더 많은 이야기는 여기에서</h2></div></div>
-      <div class="support channels">
-        <a href="https://blog.naver.com/p5727804" target="_blank" rel="noopener"><span class="ic brand" aria-hidden="true"><svg viewBox="0 0 48 48" width="46" height="46"><rect width="48" height="48" rx="11" fill="#03C75A"/><path fill="#fff" d="M27.1 24.7 20.4 15H15v18h5.9v-9.7l6.7 9.7H33V15h-5.9z"/></svg></span><b>네이버 블로그</b><span>공법 설명과 시공 기록을 자세히 적습니다.</span><span class="go">↗</span></a>
-        <a href="https://www.youtube.com/@roofmanTV" target="_blank" rel="noopener"><span class="ic brand" aria-hidden="true"><svg viewBox="0 0 48 48" width="52" height="46"><rect x="2" y="9" width="44" height="30" rx="9" fill="#FF0000"/><path fill="#fff" d="M20 17.5v13l11-6.5z"/></svg></span><b>유튜브 옥상남TV<img class="roofman-ic" src="images/roofman.webp?v=1" alt="" width="207" height="246"></b><span>김진수 대표가 직접 현장을 설명하는 영상</span><span class="go">↗</span></a>
-        <a href="cases.html"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></span><b>시공사례 영상 모음</b><span>공법별로 정리한 40편의 현장 영상</span><span class="go">→</span></a>
+      <div class="nchan">
+        <a href="https://www.youtube.com/@roofmanTV" target="_blank" rel="noopener"><img class="nc-th" src="https://i.ytimg.com/vi/b615Dmhrm4k/hqdefault.jpg" alt="" loading="lazy"><span class="nc-tx"><b>유튜브 옥상남TV</b><span>김진수 대표가 직접 현장을 설명하는 영상</span></span><span class="nc-go" aria-hidden="true">↗</span></a>
+        <a href="https://blog.naver.com/p5727804" target="_blank" rel="noopener"><span class="nc-ic" aria-hidden="true"><svg viewBox="0 0 48 48" width="40" height="40"><rect width="48" height="48" fill="#03C75A"/><path fill="#fff" d="M27.1 24.7 20.4 15H15v18h5.9v-9.7l6.7 9.7H33V15h-5.9z"/></svg></span><span class="nc-tx"><b>네이버 블로그</b><span>공법 설명과 시공 기록을 자세히 적습니다.</span></span><span class="nc-go" aria-hidden="true">↗</span></a>
+        <a href="cases.html"><span class="nc-ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></span><span class="nc-tx"><b>시공사례 영상 모음</b><span>공법별로 정리한 40편의 현장 영상</span></span><span class="nc-go" aria-hidden="true">→</span></a>
       </div>
     </div>
   </section>
 </main>
 
-<script src="js/data.js?v=20261207-m235"></script>
+<script src="js/data.js?v=20261216-m236"></script>
+<script src="js/news-data.js?v=20261216-m236"></script>
 <script src="js/common.js?v=20261216-c10"></script>
-<script src="js/pages.js?v=20261216-p1"></script>
-<script src="js/i18n-dict.js?v=20261216-d3"></script>
-<script src="js/i18n.js?v=20261215-i1"></script>
+<script src="js/pages.js?v=20261216-p8"></script>
+<script src="js/i18n-dict.js?v=20261216-d7"></script>
+<script src="js/i18n.js?v=20261216-i2"></script>
 </body>
 </html>

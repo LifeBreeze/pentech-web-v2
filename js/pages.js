@@ -3,7 +3,7 @@ window.initPage = function () {
   var page = document.body.getAttribute('data-page');
   if (page === 'cases') initCases();
   if (page === 'about') initAbout();
-  if (page === 'news' && $('#newsGrid')) initNews();
+  if (page === 'news' && $('#newsLead')) initNews();
   if (page === 'news' && $('#artBox')) initArticle();
   if (page === 'contact' && $('#inqForm')) initContact();
   if (page === 'contact' && $('#faqList')) initFaq();
@@ -260,34 +260,98 @@ function initAbout() {
   }
 }
 
-/* ── 소식: 언론보도 3열 × 2행 ── */
+/* ── 소식: 대표 기사(최신 1건) + 주제 버튼 + 상반기 · 하반기로 묶은 목록 ── */
 function initNews() {
-  // 넓은 화면(1280px 이상)에서는 한 줄 4장 × 2줄 = 8개씩, 그보다 좁으면 3장 × 2줄 = 6개씩
-  function perPage() { return window.innerWidth >= 1280 ? 8 : 6; }
-  var per = perPage(), pages = Math.ceil(NEWS.length / per), grid = $('#newsGrid'), pager = $('#pager');
-  function go(p, scroll) {
-    grid.innerHTML = NEWS.slice((p - 1) * per, p * per).map(newsCard).join('');
-    var h = '<button aria-label="이전 쪽" ' + (p === 1 ? 'disabled' : '') + ' data-p="' + (p - 1) + '">‹</button>';
-    for (var i = 1; i <= pages; i++) h += '<button data-p="' + i + '"' + (i === p ? ' aria-current="page"' : '') + '>' + i + '</button>';
-    h += '<button aria-label="다음 쪽" ' + (p === pages ? 'disabled' : '') + ' data-p="' + (p + 1) + '">›</button>';
-    pager.innerHTML = h;
-    if (scroll) document.getElementById('press').scrollIntoView({ behavior: 'smooth' });
+  function topic(t) {
+    if (/수상|특허|대상/.test(t)) return '수상 · 특허';
+    if (/전시|참가|산업전|빌드위크/.test(t)) return '전시 · 행사';
+    if (/MOU|맞손|봉사|후원|간담회|나눔/.test(t)) return '협약 · 나눔';
+    return '기술';
   }
-  pager.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && !b.disabled) go(+b.getAttribute('data-p'), true); });
-  window.addEventListener('resize', function () {                 // 창 너비가 1280px 기준을 넘나들면 쪽 나누기를 다시 계산
-    var np = perPage();
-    if (np !== per) { per = np; pages = Math.ceil(NEWS.length / per); go(1); }
+  function related(t) {                                   // 기사와 이어지는 페이지
+    if (/특허|수상|대상/.test(t)) return ['특허 · 인증 보기', 'cert.html'];
+    if (/AI|드론|진단|에어레카|AIREKA/.test(t)) return ['AI 외벽 진단 보기', 'tech.html?id=wall#keys'];
+    if (/MOU|맞손/.test(t)) return ['협력기업 보기', 'partners.html'];
+    return ['기술공법 보기', 'tech.html?id=roof'];
+  }
+  function idOf(n) { var m = /id=(\d+)/.exec(n[4]); return m ? m[1] : ''; }
+  function href(n) { var id = idOf(n); return id ? 'news-article.html?id=' + id : n[4]; }
+  function ext(n) { return idOf(n) ? '' : ' target="_blank" rel="noopener"'; }
+  function summary(n) {                                   // 기사 본문 첫 문단에서 '[신문=기자]' 를 빼고 두 문장 안쪽
+    var a = window.NEWS_ARTICLES && NEWS_ARTICLES[idOf(n)], t = '';
+    if (a && a.b) a.b.some(function (b) { if (b[0] === 'p' && b[1].trim()) { t = b[1]; return true; } return false; });
+    t = t.replace(/^\s*\[[^\]]*\]\s*/, '').split('\n')[0];
+    var ss = t.match(/[^.!?]+[.!?]/g) || [t];
+    var out = ss[0] || '';
+    if (ss[1] && (out + ss[1]).length < 140) out += ss[1];
+    return out.trim();
+  }
+  function period(d) { var y = d.slice(0, 4), m = +d.slice(5, 7); return y + '년 ' + (m >= 7 ? '하반기' : '상반기'); }
+  var ALL = NEWS.map(function (n, i) { return { n: n, i: i, tp: topic(n[2]) }; });
+  var lead = ALL[0], rest = ALL.slice(1);
+
+  // 대표 기사
+  var r = related(lead.n[2]), sm = summary(lead.n);
+  $('#newsLead').innerHTML = '<article class="nlead">' +
+    '<a class="nl-im" href="' + href(lead.n) + '"' + ext(lead.n) + ' tabindex="-1" aria-hidden="true"><img src="' + lead.n[3] + '" alt=""></a>' +
+    '<div class="nl-tx"><p class="nl-meta"><span class="nl-new">최신 기사</span><span class="npress">' + esc(lead.n[1] || '보도자료') + '</span><span class="nd">' + lead.n[0] + '</span></p>' +
+    '<h3><a href="' + href(lead.n) + '"' + ext(lead.n) + '>' + esc(lead.n[2]) + '</a></h3>' +
+    (sm ? '<p class="nl-sum">' + esc(sm) + '</p>' : '') +
+    '<p class="nl-btns"><a class="btn btn-ink" href="' + href(lead.n) + '"' + ext(lead.n) + '>기사 읽기 <span class="arr">→</span></a>' +
+    '<a class="btn btn-line" href="' + r[1] + '">' + r[0] + ' <span class="arr">→</span></a></p></div></article>';
+
+  // 주제 버튼
+  var TOPICS = ['수상 · 특허', '전시 · 행사', '협약 · 나눔', '기술'], cur = '전체', bar = $('#newsTopics'), box = $('#newsGroups');
+  bar.innerHTML = ['전체'].concat(TOPICS).map(function (t) {
+    var c = t === '전체' ? ALL.length : ALL.filter(function (x) { return x.tp === t; }).length;
+    return c ? '<button type="button" class="ntp" aria-pressed="' + (t === '전체') + '" data-t="' + t + '"><span>' + t + '</span><em>' + c + '</em></button>' : '';
+  }).join('');
+
+  function card(x) {
+    var n = x.n;
+    return '<a class="ncard" data-i="' + x.i + '" href="' + href(n) + '"' + ext(n) + '><span class="im"><img src="' + n[3] + '" alt="" loading="lazy"></span>' +
+      '<span class="meta"><span class="npress">' + esc(n[1] || '보도자료') + '</span><span class="nd">' + n[0] + '</span><span class="nt">' + x.tp + '</span></span><h3>' + esc(n[2]) + '</h3></a>';
+  }
+  // 좁은 화면(태블릿 · 휴대폰): 카드 대신 목록형, 묶음마다 6건씩 '더 보기' — PC 는 모두 보여 줌
+  var narrow = window.matchMedia('(max-width: 980px)'), STEP = 6, shown = {};
+  function render() {
+    var list = cur === '전체' ? rest : ALL.filter(function (x) { return x.tp === cur; });   // 주제를 고르면 대표 기사도 목록에 함께
+    var groups = [], by = {};
+    list.forEach(function (x) { var k = period(x.n[0]); if (!by[k]) { by[k] = []; groups.push(k); } by[k].push(x); });
+    box.innerHTML = groups.map(function (k) {
+      var all = by[k], lim = narrow.matches ? (shown[k] || STEP) : all.length, vis = all.slice(0, lim);
+      return '<div class="ngroup" data-g="' + k + '"><h3 class="ng-h"><span>' + k + '</span><em>' + all.length + '건</em></h3><div class="ngrid">' + vis.map(card).join('') + '</div>' +
+        (lim < all.length ? '<div class="pmore nmore"><button type="button" class="btn btn-line" data-more="' + k + '"><span>더 보기</span> <span class="pm-n">' + vis.length + ' / ' + all.length + '</span></button></div>' : '') + '</div>';
+    }).join('');
+  }
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-more]'); if (!b) return;
+    var k = b.getAttribute('data-more'), g = b.closest('.ngroup'), before = g.querySelectorAll('.ncard').length;
+    shown[k] = (shown[k] || STEP) + STEP;
+    render();
+    var c = box.querySelector('.ngroup[data-g="' + k + '"]').querySelectorAll('.ncard')[before];   // 새로 나온 첫 기사로 초점 이동
+    if (c) c.focus({ preventScroll: true });
   });
-  var q = parseInt((location.search.match(/[?&]n=(\d+)/) || [])[1], 10);
-  if (q >= 0 && q < NEWS.length) {                       // 홈에서 누른 기사: 그 기사가 있는 쪽을 열고 카드를 잠깐 강조
-    go(Math.floor(q / per) + 1);
-    var card = grid.children[q % per];
-    if (card) {
-      card.classList.add('hl');
-      setTimeout(function () { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 200);
-      setTimeout(function () { card.classList.remove('hl'); }, 3200);
+  bar.addEventListener('click', function (e) {
+    var b = e.target.closest('.ntp'); if (!b) return;
+    cur = b.getAttribute('data-t'); shown = {};
+    $$('.ntp', bar).forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+    render();
+  });
+  if (narrow.addEventListener) narrow.addEventListener('change', render); else narrow.addListener(render);
+  var q0 = parseInt((location.search.match(/[?&]n=(\d+)/) || [])[1], 10);    // 홈에서 누른 기사가 접혀 있으면 그 묶음을 펼쳐 둠
+  if (q0 > 0 && q0 < NEWS.length) shown[period(NEWS[q0][0])] = 99;
+  render();
+
+  var q = parseInt((location.search.match(/[?&]n=(\d+)/) || [])[1], 10);   // 홈에서 누른 기사: 잠깐 강조
+  if (q >= 0 && q < NEWS.length) {
+    var el = q === 0 ? $('.nlead') : box.querySelector('.ncard[data-i="' + q + '"]');
+    if (el) {
+      el.classList.add('hl');
+      setTimeout(function () { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 200);
+      setTimeout(function () { el.classList.remove('hl'); }, 3200);
     }
-  } else go(1);
+  }
 }
 
 /* ── 소식: 기사 보기 (원래 펜테크 사이트 언론보도에 올라온 글을 옮겨 온 것) ── */
@@ -368,9 +432,11 @@ function initSpec() {
   var ICON_DL = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 11 12 15.5 16.5 11"/><path d="M5 19h14"/></svg>';
   var dlist = $('#docList');
   dlist.innerHTML = DOCS.map(function (d) {
-    var fname = d[1].replace(/[\\/:*?"<>|]/g, '') + '.pdf';
-    return '<article class="pdoc"><span class="pdoc-tag">' + d[0] + '</span><h3>' + esc(d[1]) + '</h3>' +
-      '<button type="button" class="pdoc-btn" data-preview="' + esc(d[3]) + '" data-title="' + esc(d[1]) + '" data-orig="' + esc(d[4]) + '"><span>미리보기</span>' + ICON_DOC + '</button>' +
+    var fname = d[5] || d[1].replace(/[\\/:*?"<>|]/g, '') + '.pdf';
+    var meta = d[6] ? '<p class="pdoc-meta">' + d[6].map(function (m) { return '<span>' + esc(m) + '</span>'; }).join('') + '</p>' : '';
+    var toc = d[7] ? '<div class="pdoc-toc"><p class="pdoc-tt">담긴 내용</p><ul>' + d[7].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' : '';
+    return '<article class="pdoc"><span class="pdoc-tag">' + d[0] + '</span><h3>' + esc(d[1]) + '</h3>' + meta + toc +
+      '<button type="button" class="pdoc-btn" data-preview="' + esc(d[3]) + '" data-title="' + esc(d[1]) + '" data-fname="' + esc(fname) + '" data-orig="' + esc(d[4]) + '"><span>미리보기</span>' + ICON_DOC + '</button>' +
       '<a class="pdoc-btn" href="' + esc(d[3]) + '" download="' + esc(fname) + '"><span>다운로드</span>' + ICON_DL + '</a></article>';
   }).join('');
 
@@ -411,7 +477,7 @@ function initSpec() {
   dlist.addEventListener('click', function (e) {
     var b = e.target.closest('[data-preview]'); if (!b) return;
     var url = b.getAttribute('data-preview'), title = b.getAttribute('data-title'), orig = b.getAttribute('data-orig');
-    $('#pdfOpen').href = url; $('#pdfDl').href = url; $('#pdfDl').setAttribute('download', title.replace(/[\\/:*?"<>|]/g, '') + '.pdf');
+    $('#pdfOpen').href = url; $('#pdfDl').href = url; $('#pdfDl').setAttribute('download', b.getAttribute('data-fname') || title.replace(/[\\/:*?"<>|]/g, '') + '.pdf');
     $('#pdfTitle').textContent = title;
     pdfUrl = url; pdfKeep = -1; pdfDlg.classList.remove('is-max'); pdfDlg.removeAttribute('style'); setMaxLabel();
     pdfBody.innerHTML = ''; pdfBody.scrollTop = 0; pdfStatus.textContent = T('불러오는 중…');
@@ -469,129 +535,153 @@ function initSpec() {
 
 /* ── 자주 묻는 질문(faq.html): 공법 필터 + 검색 + 10개씩 쪽 나누기 ── */
 function initFaq() {
-  // FAQ: 공법 필터 + 검색
-  var techName = { '': '공통', roof: '루프가드', wall: '월터가드', penter: '펜터가드', road: '로드가드', poly: '폴리우레아' };
-  var filt = $('#faqFilter'), list = $('#faqList'), q = $('#faqSearch'), cur = 'all', fper = 10, fpage = 1, fpager = $('#faqPager');
-  var keys = ['all', 'roof', 'wall', 'penter', 'road', 'poly', ''];
-  filt.innerHTML = keys.map(function (k) {
-    var n = k === 'all' ? FAQ.length : FAQ.filter(function (f) { return f[0] === k; }).length;
-    return '<button class="chip" aria-pressed="' + (k === 'all') + '" data-k="' + k + '">' + (k === 'all' ? '전체' : techName[k]) + '<span class="n">' + n + '</span></button>';
-  }).join('');
-  function renderFaq(scroll) {
-    var s = q.value.trim().toLowerCase();
-    var items = FAQ.filter(function (f) { return (cur === 'all' || f[0] === cur) && (!s || (f[2] + f[3] + f[1]).toLowerCase().indexOf(s) > -1); });
-    var fpages = Math.max(1, Math.ceil(items.length / fper));
-    if (fpage > fpages) fpage = fpages;
-    items = items.slice((fpage - 1) * fper, fpage * fper);          // 10개씩 끊어서 보여 줌
-    list.innerHTML = items.length ? items.map(function (f) {
-      return '<details><summary><span class="q">Q</span><b><small>' + techName[f[0]] + (f[1] ? ' · ' + esc(f[1]) : '') + '</small>' + esc(f[2]) + '</b><span class="pm" aria-hidden="true"></span></summary><div class="a">' + esc(f[3]) + '</div></details>';
-    }).join('') : '<p class="faq-empty">찾는 질문이 없나요? <a class="link-arrow" href="contact.html#inquiry">직접 문의하기 →</a></p>';
-    var h = '';
-    if (fpages > 1) {
-      h = '<button aria-label="이전 쪽" ' + (fpage === 1 ? 'disabled' : '') + ' data-p="' + (fpage - 1) + '">‹</button>';
-      for (var i = 1; i <= fpages; i++) h += '<button data-p="' + i + '"' + (i === fpage ? ' aria-current="page"' : '') + '>' + i + '</button>';
-      h += '<button aria-label="다음 쪽" ' + (fpage === fpages ? 'disabled' : '') + ' data-p="' + (fpage + 1) + '">›</button>';
-    }
-    fpager.innerHTML = h;
-    if (scroll === true) $('.faq-tools').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  /* 자주 묻는 질문: 검색(모든 공법에서) + 공법 칸 + 8개씩 '더 보기' + 답변 아래 관련 공법 링크 + 많이 찾는 질문 */
+  var NAME = { all: '전체', roof: '루프가드', wall: '월터가드', penter: '펜터가드', road: '로드가드', poly: '폴리우레아', '': '공통' };
+  var DESC = { all: '모든 질문', roof: '옥상 · 지붕 방수', wall: '외벽 균열 · 도장', penter: '주차장 바닥', road: '도로 · 미끄럼 방지', poly: '특수 방수 도막', '': '용어 · 공정' };
+  var KEYS = ['all', 'roof', 'wall', 'penter', 'road', 'poly', ''];
+  var POP = [7, 1, 21, 25, 33];                               // 많이 찾는 질문 (직접 고른 목록)
+  var TAGS = ['누수', '경사지붕', '겨울', '냄새', '폐기물', '7공정'];
+  var STEP = 8;
+  var cats = $('#faqFilter'), list = $('#faqList'), q = $('#faqSearch'), title = $('#faqTitle'), allBtn = $('#faqAll'),
+      moreBox = $('#faqMoreBox'), more = $('#faqMore'), moreN = $('#faqMoreN'), cur = 'all', lim = STEP;
+  function key(f) { return f[0] || ''; }
+  function count(k) { return k === 'all' ? FAQ.length : FAQ.filter(function (f) { return key(f) === k; }).length; }
+  function link(k) { return k ? ['이 공법 자세히 보기', 'tech.html?id=' + k] : ['견적 · 상담 문의하기', 'contact.html#inquiry']; }
+  function mark(t, s) {                                       // 검색어 표시 (글을 먼저 안전하게 바꾼 뒤)
+    t = esc(t);
+    if (!s) return t;
+    var e = esc(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return t.replace(new RegExp(e, 'gi'), function (m) { return '<mark>' + m + '</mark>'; });
   }
-  fpager.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && !b.disabled) { fpage = +b.getAttribute('data-p'); renderFaq(true); } });
-  filt.addEventListener('click', function (e) {
-    var b = e.target.closest('.chip'); if (!b) return;
-    cur = b.getAttribute('data-k'); fpage = 1;
-    $$('.chip', filt).forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
-    renderFaq();
-  });
-  q.addEventListener('input', function () { fpage = 1; renderFaq(); });
-  renderFaq();
 
+  cats.innerHTML = KEYS.map(function (k) {
+    return '<button type="button" class="fq-cat" data-k="' + k + '" aria-pressed="' + (k === 'all') + '"><b>' + NAME[k] + '</b><span>' + DESC[k] + '</span><em>' + count(k) + '</em></button>';
+  }).join('');
+  $('#faqTags').innerHTML = '<span class="fq-tl">많이 찾는 낱말</span>' + TAGS.map(function (t) { return '<button type="button" class="fq-tag" data-tag="' + t + '">#' + t + '</button>'; }).join('');
+  $('#faqPop').innerHTML = POP.map(function (i) { return '<li><a href="#faq-' + i + '" data-pop="' + i + '">' + esc(FAQ[i][2]) + '</a></li>'; }).join('');
+
+  function render(openId) {
+    var s = q.value.trim(), sl = s.toLowerCase();
+    var items = FAQ.map(function (f, i) { return { f: f, i: i }; }).filter(function (x) {
+      if (s) return (x.f[1] + ' ' + x.f[2] + ' ' + x.f[3]).toLowerCase().indexOf(sl) > -1;   // 검색은 모든 공법에서
+      return cur === 'all' || key(x.f) === cur;
+    });
+    if (openId != null) items.some(function (x, n) { if (x.i === openId && n >= lim) lim = n + 1; return x.i === openId; });
+    var vis = items.slice(0, lim);
+    title.innerHTML = s ? '<span>검색 결과</span><em>' + items.length + '</em>' : '<span>' + NAME[cur] + '</span><em>' + items.length + '</em>';
+    list.innerHTML = vis.length ? vis.map(function (x) {
+      var f = x.f, k = key(f), l = link(k), lab = NAME[k] + (f[1] ? ' · ' + f[1] : '');
+      return '<details id="faq-' + x.i + '"' + (x.i === openId ? ' open' : '') + '><summary><span class="q">Q</span><b><small>' + esc(lab) + '</small>' + mark(f[2], s) + '</b><span class="pm" aria-hidden="true"></span></summary>' +
+        '<div class="a"><div class="a-tx">' + mark(f[3], s) + '</div><p class="a-go"><a href="' + l[1] + '">' + l[0] + ' <span class="arr">→</span></a></p></div></details>';
+    }).join('') : '<div class="faq-empty"><p>찾는 질문이 없습니다. 다른 낱말로 찾아보시거나 직접 문의해 주세요.</p><a class="btn btn-line" href="contact.html#inquiry">직접 문의하기 <span class="arr">→</span></a></div>';
+    moreBox.hidden = vis.length >= items.length;
+    moreN.textContent = vis.length + ' / ' + items.length;
+    allBtn.hidden = !vis.length;
+    syncAll();
+  }
+  function syncAll() {
+    var ds = $$('details', list), open = ds.length && ds.every(function (d) { return d.open; });
+    allBtn.setAttribute('aria-pressed', open ? 'true' : 'false');
+    allBtn.textContent = open ? '모두 접기' : '모두 펼치기';
+  }
+  function setCat(k) {
+    cur = k; lim = STEP;
+    $$('.fq-cat', cats).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-k') === k); });
+  }
+  function go(i, first) {                                      // 특정 질문을 펼쳐서 보여 줌
+    if (!FAQ[i]) return;
+    q.value = ''; setCat('all'); render(i);
+    var d = document.getElementById('faq-' + i);
+    if (d) setTimeout(function () { var y = d.getBoundingClientRect().top + window.pageYOffset - Math.max(90, (window.innerHeight - d.offsetHeight) / 2); window.scrollTo({ top: Math.max(0, y), behavior: first ? 'instant' : 'smooth' }); d.querySelector('summary').focus({ preventScroll: true }); }, first ? 350 : 60);
+  }
+
+  cats.addEventListener('click', function (e) {
+    var b = e.target.closest('.fq-cat'); if (!b) return;
+    q.value = ''; setCat(b.getAttribute('data-k')); render();
+  });
+  $('#faqTags').addEventListener('click', function (e) {
+    var b = e.target.closest('.fq-tag'); if (!b) return;
+    q.value = b.getAttribute('data-tag'); setCat('all'); render(); q.focus();
+  });
+  var tm;
+  q.addEventListener('input', function () {
+    clearTimeout(tm);
+    tm = setTimeout(function () { lim = STEP; if (q.value.trim()) setCat('all'); render(); }, 150);
+  });
+  more.addEventListener('click', function () {
+    var n = $$('details', list).length; lim += STEP; render();
+    var d = $$('details', list)[n]; if (d) d.querySelector('summary').focus({ preventScroll: true });
+  });
+  allBtn.addEventListener('click', function () {
+    var open = allBtn.getAttribute('aria-pressed') !== 'true';
+    $$('details', list).forEach(function (d) { d.open = open; });
+    syncAll();
+  });
+  list.addEventListener('toggle', syncAll, true);
+  $('#faqPop').addEventListener('click', function (e) {
+    var a = e.target.closest('[data-pop]'); if (!a) return;
+    e.preventDefault(); go(+a.getAttribute('data-pop'));
+    history.replaceState(null, '', '#faq-' + a.getAttribute('data-pop'));
+  });
+  render();
+  function fromHash(first) { var h = /^#faq-(\d+)$/.exec(location.hash); if (h) go(+h[1], first === true); }   // 주소로 바로 들어온 질문
+  fromHash(true);
+  window.addEventListener('hashchange', fromHash);
 }
 
 
 /* ── 협력기업: 지역 · 검색으로 협약사 찾기 (89곳, 한 장에 모두) ── */
 function initPartners() {
-  var bar = $('#pRegion'), body = $('#pBody'), q = $('#pSearch'), cnt = $('#pCount'), rname = $('#pRegionName'), empty = $('#pEmpty'), cur = '전체';
-  // '서울 금천구'는 서울로 묶음
+  /* 협력기업: 요약 숫자 띠 + 왼쪽 지역 목록(업체 많은 순) + 오른쪽 업체 목록(10곳씩, '더 보기'로 이어 보기) */
+  var side = $('#pRegions'), body = $('#pBody'), q = $('#pSearch'), cnt = $('#pCount'), rname = $('#pRegionName'),
+      resName = $('#pResName'), resN = $('#pResN'), empty = $('#pEmpty'), more = $('#pMore'), moreN = $('#pMoreN'), cur = '전체';
   var order = ['서울', '인천', '경기도', '대전', '대구', '울산', '부산', '충청북도', '충청남도', '경상북도', '경상남도', '전라북도'];
-  function region(p) { return p[0].indexOf('서울') === 0 ? '서울' : p[0]; }
-  var regs = order.filter(function (r) { return PARTNERS.some(function (p) { return region(p) === r; }); });
-  bar.innerHTML = ['전체'].concat(regs).map(function (r) {
-    var n = r === '전체' ? PARTNERS.length : PARTNERS.filter(function (p) { return region(p) === r; }).length;
-    return '<button class="chip" aria-pressed="' + (r === '전체') + '" data-r="' + r + '">' + r + '<span class="n">' + n + '</span></button>';
+  function region(p) { return p[0].indexOf('서울') === 0 ? '서울' : p[0]; }     // '서울 금천구'는 서울로 묶음
+  function count(r) { return PARTNERS.filter(function (p) { return region(p) === r; }).length; }
+  var regs = order.filter(function (r) { return count(r) > 0; })
+    .sort(function (a, b) { return count(b) - count(a) || order.indexOf(a) - order.indexOf(b); });
+
+  // 요약 숫자 띠
+  var metro = count('서울') + count('인천') + count('경기도');
+  $('#pStats').innerHTML = [
+    [PARTNERS.length, '곳', '전국 협약사'],
+    [regs.length, '', '협약 시 · 도'],
+    [metro, '곳', '수도권 협약사']
+  ].map(function (x) { return '<li><b>' + x[0] + '<small>' + x[1] + '</small></b><span>' + x[2] + '</span></li>'; }).join('') +
+    '<li class="ps-call"><a href="tel:15997041"><b>1599-7041</b></a><span>협약 문의 · 평일 09:00 ~ 18:00</span></li>';
+
+  side.innerHTML = ['전체'].concat(regs).map(function (r) {
+    var n = r === '전체' ? PARTNERS.length : count(r);
+    return '<button type="button" class="preg" aria-pressed="' + (r === '전체') + '" data-r="' + r + '"><span>' + r + '</span><span class="n">' + n + '</span></button>';
   }).join('');
-  /* 휴대폰(760px 이하): 지역 버튼 대신 검색 칸 왼쪽의 지역 선택창 (PC는 버튼 그대로) */
-  var en = window.LANG === 'en';
-  var RG_EN = { '서울': 'Seoul', '인천': 'Incheon', '경기도': 'Gyeonggi', '대전': 'Daejeon', '대구': 'Daegu', '울산': 'Ulsan', '부산': 'Busan', '충청북도': 'North Chungcheong', '충청남도': 'South Chungcheong', '경상북도': 'North Gyeongsang', '경상남도': 'South Gyeongsang', '전라북도': 'North Jeolla' };
-  var sel = document.createElement('select');
-  sel.id = 'pRegionSel'; sel.className = 'region-sel'; sel.setAttribute('aria-label', en ? 'Filter by region' : '지역 선택');
-  sel.innerHTML = ['전체'].concat(regs).map(function (r) {
-    var n = r === '전체' ? PARTNERS.length : PARTNERS.filter(function (p) { return region(p) === r; }).length;
-    var name = r === '전체' ? (en ? 'All regions' : '지역 전체') : (en ? (RG_EN[r] || r) : r);
-    return '<option value="' + r + '">' + name + ' (' + n + ')</option>';
-  }).join('');
-  var searchLab = document.querySelector('.partner-tools .search');
-  if (searchLab) searchLab.parentNode.insertBefore(sel, searchLab);
-  sel.addEventListener('change', function () { var b = bar.querySelector('[data-r="' + sel.value + '"]'); if (b) b.click(); });
-  /* PC: 검색 칸의 바로 윗줄 맨 끝 칩 두 개(예: 충청남도 · 경상북도)의 왼쪽 끝 ~ 오른쪽 끝과 같은 폭 · 같은 자리에 맞춤.
-     (검색 칸이 칩 줄 맨 끝에 같이 있든, 아래 줄에 따로 있든 같은 규칙. 윗줄에 칩이 둘 미만이면 기본 260px) */
-  function fitPartnerSearch() {
-    var box = document.querySelector('.partner-tools'), lab = box && box.querySelector('.search');
-    if (!lab) return;
-    lab.style.flex = ''; lab.style.width = ''; lab.style.marginLeft = ''; lab.style.marginRight = '';
-    if (window.innerWidth <= 760) return;
-    var chips = [].slice.call(bar.children);
-    function apply() {
-      var sr = lab.getBoundingClientRect();
-      var above = chips.filter(function (c) { return c.getBoundingClientRect().bottom <= sr.top + 3; });
-      if (above.length < 2) return false;
-      var topY = Math.max.apply(null, above.map(function (c) { return c.getBoundingClientRect().top; }));
-      var row = above.filter(function (c) { return Math.abs(c.getBoundingClientRect().top - topY) < 3; });
-      if (row.length < 2) return false;
-      var a = row[row.length - 2].getBoundingClientRect(), b = row[row.length - 1].getBoundingClientRect(), br = box.getBoundingClientRect();
-      lab.style.flex = 'none'; lab.style.width = Math.round(b.right - a.left) + 'px';
-      lab.style.marginLeft = 'auto'; lab.style.marginRight = Math.max(0, Math.round(br.right - b.right)) + 'px';
-      return true;
-    }
-    var before = lab.getBoundingClientRect().top;
-    if (apply() && Math.abs(lab.getBoundingClientRect().top - before) > 10) apply();   // 폭을 바꿨더니 다른 줄로 밀렸으면 한 번 더
-  }
-  fitPartnerSearch();
-  window.addEventListener('resize', fitPartnerSearch);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPartnerSearch);
-  if (window.MutationObserver) { var _pt = 0; new MutationObserver(function () { cancelAnimationFrame(_pt); _pt = requestAnimationFrame(fitPartnerSearch); }).observe(bar, { subtree: true, childList: true, characterData: true }); }
-  var per = 10, page = 1, pager = $('#pPager');
-  function render(scroll) {
+
+  var per = 10, shown = per;
+  function mapUrl(ad) { return 'https://map.naver.com/p/search/' + encodeURIComponent(ad.split(',')[0].replace(/\(.*$/, '').trim()); }
+  var PHONE = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+  function render() {
     var s = q.value.trim().toLowerCase();
     var items = PARTNERS.filter(function (p) { return (cur === '전체' || region(p) === cur) && (!s || (p[1] + p[3] + p[0]).toLowerCase().indexOf(s) > -1); });
-    var pages = Math.max(1, Math.ceil(items.length / per));
-    if (page > pages) page = pages;
-    var start = (page - 1) * per;
-    body.innerHTML = items.slice(start, start + per).map(function (p, i) {
+    body.innerHTML = items.slice(0, shown).map(function (p) {
       var tel = p[2].replace(/~.*$/, '').replace(/[^\d]/g, '');
-      return '<div class="prow" role="row"><span class="no">' + (start + i + 1) + '</span><span class="rg">' + esc(p[0]) + '</span><b class="nm">' + esc(p[1]) + '</b>' +
-        '<a class="tl" href="tel:' + tel + '">' + esc(p[2]) + '</a><span class="ad">' + esc(p[3]) + '</span></div>';
+      return '<li class="pitem"><div class="pi-h"><b class="pi-nm">' + esc(p[1]) + '</b><span class="pi-rg">' + esc(region(p)) + '</span></div>' +
+        '<p class="pi-ad"><span>' + esc(p[3]) + '</span> <a class="pi-map" href="' + mapUrl(p[3]) + '" target="_blank" rel="noopener">지도 보기</a></p>' +
+        '<a class="pi-tel" href="tel:' + tel + '">' + PHONE + '<span>' + esc(p[2]) + '</span></a></li>';
     }).join('');
-    cnt.textContent = items.length;
-    rname.textContent = cur === '전체' ? '전국' : cur;          // 서울을 누르면 '서울 22개 협약사'
+    cnt.textContent = items.length; resN.textContent = items.length;
+    rname.textContent = cur === '전체' ? '전국' : cur;
+    resName.textContent = cur;
     empty.hidden = items.length > 0;
-    // 쪽 번호: 20개씩 끊어서 다음 목록으로
-    var h = '';
-    if (pages > 1) {
-      h = '<button aria-label="이전 쪽" ' + (page === 1 ? 'disabled' : '') + ' data-p="' + (page - 1) + '">‹</button>';
-      for (var i = 1; i <= pages; i++) h += '<button data-p="' + i + '"' + (i === page ? ' aria-current="page"' : '') + '>' + i + '</button>';
-      h += '<button aria-label="다음 쪽" ' + (page === pages ? 'disabled' : '') + ' data-p="' + (page + 1) + '">›</button>';
-    }
-    pager.innerHTML = h;
-    if (scroll === true) $('#list .ptable').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    more.parentNode.hidden = items.length <= shown;
+    moreN.textContent = '(' + Math.min(shown, items.length) + ' / ' + items.length + ')';
   }
-  pager.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && !b.disabled) { page = +b.getAttribute('data-p'); render(true); } });
-  bar.addEventListener('click', function (e) {
-    var b = e.target.closest('.chip'); if (!b) return;
-    cur = b.getAttribute('data-r'); page = 1;
-    $$('.chip', bar).forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
-    sel.value = cur;
+  more.addEventListener('click', function () { shown += per; render(); });
+  side.addEventListener('click', function (e) {
+    var b = e.target.closest('.preg'); if (!b) return;
+    cur = b.getAttribute('data-r'); shown = per;
+    $$('.preg', side).forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
     render();
+    if (window.innerWidth <= 980) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
   });
-  q.addEventListener('input', function () { page = 1; render(); });
+  q.addEventListener('input', function () { shown = per; render(); });
   render();
 }

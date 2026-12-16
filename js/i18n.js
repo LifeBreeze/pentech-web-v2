@@ -11,6 +11,7 @@
   var RULES = [
     [/^상담 전화 (.+)$/, function (m) { return 'Call us ' + m[1]; }],
     [/^(\d+)월$/, function (m) { return MONTHS[+m[1]] || m[0]; }],
+    [/^(\d{4})년 (상|하)반기$/, function (m) { return (m[2] === '상' ? 'H1 ' : 'H2 ') + m[1]; }],
     [/^(\d+)편$/, function (m) { return m[1] + ' videos'; }],
     [/^(\d+)건$/, function (m) { return m[1]; }],
     [/^(\d+)차$/, function (m) { return 'Step ' + m[1]; }],

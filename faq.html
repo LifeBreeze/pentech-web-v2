@@ -6,7 +6,7 @@
 <title>자주 묻는 질문 — (주)펜테크 | 리디자인 시안</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="css/style.css?v=20261216-t58">
+<link rel="stylesheet" href="css/style.css?v=20261216-t67">
 </head>
 <body data-page="contact">
 <main>
@@ -25,25 +25,46 @@
     <div class="wrap">
       <div class="sec-head rv"><div>
         <p class="co-mark">FAQ</p>
-        <h2 class="h2">문의 전에 먼저 확인해 보세요</h2>
+        <h2 class="h2">무엇이 궁금하신가요?</h2>
       </div></div>
-      <div class="faq-tools">
-        <div class="filters" id="faqFilter" style="margin:0" aria-label="공법으로 거르기"></div>
-        <label class="search"><span class="sr">질문 검색</span>
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <input id="faqSearch" type="search" placeholder="예: 방수공사, 문제">
+      <div class="fq-find rv">
+        <label class="fq-search"><span class="sr">질문 검색</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="faqSearch" type="search" placeholder="예: 누수, 경사지붕, 겨울 시공" autocomplete="off">
         </label>
+        <p class="fq-tags" id="faqTags"></p>
       </div>
-      <div class="faq" id="faqList"></div>
-      <nav class="pager" id="faqPager" aria-label="쪽 번호"></nav>
+      <div class="fq-cats" id="faqFilter" role="group" aria-label="공법으로 거르기"></div>
+      <div class="fq-body">
+        <div class="fq-main">
+          <div class="fq-bar">
+            <h3 class="fq-t" id="faqTitle" aria-live="polite"></h3>
+            <button type="button" class="fq-all" id="faqAll" aria-pressed="false">모두 펼치기</button>
+          </div>
+          <div class="faq" id="faqList"></div>
+          <div class="pmore" id="faqMoreBox" hidden><button type="button" class="btn btn-line" id="faqMore"><span>더 보기</span> <span class="pm-n" id="faqMoreN"></span></button></div>
+        </div>
+        <aside class="fq-side" aria-label="도움말">
+          <div class="fq-pop">
+            <p class="fq-st">많이 찾는 질문</p>
+            <ol id="faqPop"></ol>
+          </div>
+          <div class="fq-cta">
+            <p class="fq-ct">찾는 답이 없으신가요?</p>
+            <p class="fq-cd">현장 사진을 보내 주시면 담당자가 직접 답해 드립니다.</p>
+            <a class="btn fq-cb" href="contact.html#inquiry">질문 남기기 <span class="arr">→</span></a>
+            <a class="fq-tel" href="tel:15997041">전화 1599-7041 · 평일 09:00 ~ 18:00</a>
+          </div>
+        </aside>
+      </div>
     </div>
   </section>
 </main>
 
-<script src="js/data.js?v=20261207-m235"></script>
+<script src="js/data.js?v=20261216-m236"></script>
 <script src="js/common.js?v=20261216-c10"></script>
-<script src="js/pages.js?v=20261216-p1"></script>
-<script src="js/i18n-dict.js?v=20261216-d3"></script>
-<script src="js/i18n.js?v=20261215-i1"></script>
+<script src="js/pages.js?v=20261216-p8"></script>
+<script src="js/i18n-dict.js?v=20261216-d7"></script>
+<script src="js/i18n.js?v=20261216-i2"></script>
 </body>
 </html>

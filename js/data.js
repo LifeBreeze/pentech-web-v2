@@ -469,7 +469,10 @@ var HISTORY = [
 /* 시방서 (기존 '다운로드') */
 /* 시방서 (원래 사이트 pentech.kr/kor/contact/download.html 에 올라 있는 자료 1건). [종류, 이름, 공법, 우리 사이트에 둔 파일, 원래 사이트 파일 주소] */
 var DOCS = [
-  ['시방서', '[ROOF GUARD 시방서] 노출식차열방수복합공법', 'roof', 'files/roof-guard-spec.pdf', 'https://www.pentech.kr/upload/board/1790901747_26DWMS_0.pdf']
+  // [종류, 제목, 공법, 파일, 원래 사이트 파일, 내려받을 때 파일 이름, 파일 정보, 담긴 내용(PDF 목차에서)]
+  ['시방서', '[ROOF GUARD 시방서] 노출식차열방수복합공법', 'roof', 'files/roof-guard-spec.pdf', 'https://www.pentech.kr/upload/board/1790901747_26DWMS_0.pdf',
+   '펜테크_루프가드_시방서.pdf', ['PDF', '8쪽', '193KB', '방수특허 제10-1134486호'],
+   ['적용 범위 · 사용 자재 6종', '공법 특징 · 시공 조건 (5 ~ 35℃)', '7공정 시공 순서 · 바닥 단면도', '품질 관리 · 양생 7일 · 정기 점검']]
 ];
 
 /* 개인정보 수집 동의 내용 (원래 사이트 pentech.kr/kor/contact/inquiry.html 의 글 그대로, 줄 단위) */
