@@ -83,11 +83,44 @@ function buildChrome() {
   foot.innerHTML = '<div class="wrap">' +
     '<div>' + logoHTML() + '<p style="margin-top:16px;max-width:360px">건물의 상처를 발견하고, 치유하며, 오래도록 지켜냅니다. 지붕부터 외벽, 바닥, 지하주차장까지 — 건설보수 전문 기업 (주)펜테크.</p></div>' +
     '<div><h4>찾아오시는 곳</h4><ul>' + OFFICES.map(function (o) { return '<li><b>' + o.name + '</b><br>' + addrText(o.addr) + '</li>'; }).join('') + '</ul></div>' +
-    '<div><h4>고객 문의</h4><a class="big-tel" href="tel:' + PHONE + '">' + PHONE + '</a><ul><li><a href="contact.html#inquiry">견적 문의</a> · <a href="faq.html">자주 묻는 질문</a></li>' +
-    '<li><a href="' + BLOG + '" target="_blank" rel="noopener">네이버 블로그</a> · <a href="' + YOUTUBE + '" target="_blank" rel="noopener">유튜브 옥상남TV</a></li></ul></div>' +
+    '<div><h4>고객 문의</h4><a class="big-tel" href="tel:' + PHONE + '">' + PHONE + '</a><ul><li><a href="contact.html#inquiry">견적 문의</a><span class="sep"> · </span><a href="faq.html">자주 묻는 질문</a></li>' +
+    '<li><a href="' + BLOG + '" target="_blank" rel="noopener">네이버 블로그</a><span class="sep"> · </span><a href="' + YOUTUBE + '" target="_blank" rel="noopener">유튜브 옥상남TV</a></li></ul></div>' +
     '</div>' +
     '<div class="ft-bot"><div class="wrap"><p>© Pentech Co., Ltd. All rights reserved.</p></div></div>';   // 글씨는 위 소개 글과 같은 왼쪽 선
   document.body.appendChild(foot);
+  // 바닥글 '고객 문의' 링크 첫 줄을 왼쪽 '찾아오시는 곳'의 제2공장 줄에 맞춤 (두 칸이 옆으로 나란할 때만, 큰 전화번호 높이가 화면마다 달라 재서 맞춤)
+  function alignFoot() {
+    var cols = foot.querySelectorAll('.wrap > div'), L = cols[1], Rt = cols[2];
+    var li2 = L && L.querySelectorAll('li')[1], ul = Rt && Rt.querySelector('ul');
+    if (!li2 || !ul) return;
+    var tel = Rt.querySelector('.big-tel');
+    ul.style.marginTop = ''; if (tel) tel.style.marginBottom = '';
+    foot.classList.remove('is-split');
+    if (Math.abs(L.getBoundingClientRect().top - Rt.getBoundingClientRect().top) > 2) return;   // 위아래로 쌓인 화면은 그대로
+    if (tel) tel.style.marginBottom = '0px';   // 전화번호 아래 여백과 겹치지(마진 상쇄) 않게, 간격은 아래 margin-top 하나로만
+    // 왼쪽 제2공장 주소가 두 줄이면(좁은 화면) 오른쪽도 '네이버 블로그 / 유튜브 옥상남TV' 두 줄로 나눠 줄 수를 맞춤
+    var rr = document.createRange(); rr.selectNodeContents(li2);
+    var tops = {}; [].forEach.call(rr.getClientRects(), function (c) { tops[Math.round(c.top / 4)] = 1; });
+    if (Object.keys(tops).length >= 3) foot.classList.add('is-split');
+    // 칸 위치가 아니라 글자 줄 위치로 맞춤 (왼쪽 칸 안쪽 여백이 화면마다 달라도 글자 줄끼리 맞음)
+    function lineTop(el) { var r = document.createRange(); r.selectNodeContents(el); var c = r.getClientRects(); return c.length ? c[0].top : el.getBoundingClientRect().top; }
+    // 나타나는 효과(살짝 위로 움직임) 도중에 재도 어긋나지 않게, 움직임과 상관없는 문서 속 위치(offsetTop)를 기준으로
+    function docTop(el) { var y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; }
+    var a = ul.querySelector('a') || ul;
+    // 맞춘 뒤 다시 재서 남은 차이를 더함 (소수점 · 줄바꿈 변화 대비)
+    var mt = 0;
+    for (var i = 0; i < 3; i++) {
+      var want = docTop(li2) + lineTop(li2) - li2.getBoundingClientRect().top;
+      var now = docTop(ul) + lineTop(a) - ul.getBoundingClientRect().top;
+      if (Math.abs(want - now) < 0.5) break;
+      mt += want - now;
+      ul.style.marginTop = mt.toFixed(1) + 'px';
+    }
+  }
+  alignFoot();
+  window.addEventListener('resize', alignFoot);
+  window.addEventListener('load', function () { alignFoot(); setTimeout(alignFoot, 400); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(alignFoot);
   /* 빠른 메뉴: 맨 위로 버튼 위에 자료실 · 진단문의 · 전화 (PC 만, 휴대폰은 아래 띠가 대신) */
   var quick = document.createElement('nav');
   quick.className = 'quick'; quick.setAttribute('aria-label', '빠른 메뉴');

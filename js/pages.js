@@ -571,7 +571,7 @@ function initFaq() {
     title.innerHTML = s ? '<span>검색 결과</span><em>' + items.length + '</em>' : '<span>' + NAME[cur] + '</span><em>' + items.length + '</em>';
     list.innerHTML = vis.length ? vis.map(function (x) {
       var f = x.f, k = key(f), l = link(k), lab = NAME[k] + (f[1] ? ' · ' + f[1] : '');
-      return '<details id="faq-' + x.i + '"' + (x.i === openId ? ' open' : '') + '><summary><span class="q">Q</span><b><small>' + esc(lab) + '</small>' + mark(f[2], s) + '</b><span class="pm" aria-hidden="true"></span></summary>' +
+      return '<details id="faq-' + x.i + '"' + (x.i === openId ? ' open' : '') + '><summary><span class="q">Q</span><b><small>' + esc(lab) + '</small><span class="qt">' + mark(f[2], s) + '</span></b><span class="pm" aria-hidden="true"></span></summary>' +
         '<div class="a"><div class="a-tx">' + mark(f[3], s) + '</div><p class="a-go"><a href="' + l[1] + '">' + l[0] + ' <span class="arr">→</span></a></p></div></details>';
     }).join('') : '<div class="faq-empty"><p>찾는 질문이 없습니다. 다른 낱말로 찾아보시거나 직접 문의해 주세요.</p><a class="btn btn-line" href="contact.html#inquiry">직접 문의하기 <span class="arr">→</span></a></div>';
     moreBox.hidden = vis.length >= items.length;

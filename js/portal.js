@@ -312,6 +312,61 @@ window.initPage = function () {
   window.addEventListener('load', soon);
 })();
 
+/* 에어레카 화면: 창이 넓고 낮으면(1920 × 1080 등) 글이 칸보다 길어져 아래 여백을 먹음 → 넘친 비율만큼 글 단위(--u)를 줄여 칸 안에 맞춤 (--fitk, portal.css) */
+(function () {
+  var sec = document.getElementById('ptlAi'), copy = sec && sec.querySelector('.ptl-ai-copy');
+  if (!copy) return;
+  var PC = window.matchMedia('(min-width: 981px)'), raf = 0;
+  function fit() {
+    if (document.documentElement.lang === 'en') return;   // 영어 화면은 아래 '영어 화면 한 화면 맞춤'이 맡음
+    sec.style.removeProperty('--fitk');
+    if (!PC.matches) return;
+    var f = 1;
+    for (var i = 0; i < 4 && copy.scrollHeight - copy.clientHeight > 1; i++) {
+      f *= Math.max(0.85, copy.clientHeight / copy.scrollHeight - 0.004);
+      sec.style.setProperty('--fitk', f.toFixed(4));
+    }
+  }
+  function soon() { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); }
+  fit();
+  window.addEventListener('resize', soon);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(soon);
+  window.addEventListener('load', soon);
+  new MutationObserver(soon).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });   // 한국어 ↔ 영어 바뀌면 다시 잼
+})();
+
+/* 영어 화면 한 화면 맞춤: 영어 글이 길어 2 · 3 · 4번째 화면이 한 화면보다 길어지면(1920 × 1080 · 1366 × 768 등)
+   넘친 비율만큼 그 화면의 글 단위(--fitk)를 줄여 한 화면에 맞춤. 위아래 여백(--k)은 그대로 */
+(function () {
+  var secs = ['ptlSol', 'ptlAi', 'ptlTrust'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
+  if (!secs.length) return;
+  var PC = window.matchMedia('(min-width: 981px)'), raf = 0;
+  function fit() {
+    var en = document.documentElement.lang === 'en';
+    if (!en) { secs.forEach(function (s) { if (s.id !== 'ptlAi') s.style.removeProperty('--fitk'); }); return; }   // 한국어 에어레카는 위 맞춤이 맡음
+    var head = document.querySelector('.head'), view = window.innerHeight - (head ? head.offsetHeight : 0);
+    secs.forEach(function (sec) {
+      sec.style.removeProperty('--fitk');
+      if (!PC.matches) return;
+      var wrap = sec.querySelector(':scope > .wrap'), copy = sec.querySelector('.ptl-ai-copy'), f = 1;
+      if (!wrap) return;
+      for (var i = 0; i < 5; i++) {
+        // 넘친 높이 = 화면보다 긴 만큼 · 내용 칸(높이 상한)보다 긴 만큼 · 에어레카 글 칸보다 긴 만큼 중 큰 값
+        var over = Math.max(sec.offsetHeight - view, wrap.scrollHeight - wrap.clientHeight, copy ? copy.scrollHeight - copy.clientHeight : 0);
+        if (over <= 1) break;
+        f *= Math.max(0.85, 1 - over / wrap.scrollHeight - 0.004);
+        sec.style.setProperty('--fitk', f.toFixed(4));
+      }
+    });
+  }
+  function soon() { clearTimeout(raf); raf = setTimeout(fit, 50); }
+  fit();
+  window.addEventListener('resize', soon);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(soon);
+  window.addEventListener('load', soon);
+  new MutationObserver(soon).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+})();
+
 /* 핵심 솔루션 화면 남는 높이: 사진을 기준 높이로 두고 카드 안에 남는 높이를 재서 --ex 로 넘김 (나누는 비율은 portal.css) */
 (function () {
   var sec = document.getElementById('ptlSol'), card = sec && sec.querySelector('.card');
