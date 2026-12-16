@@ -6,7 +6,7 @@
 <title>고객지원 — (주)펜테크 | 리디자인 시안</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="css/style.css?v=20261216-t78">
+<link rel="stylesheet" href="css/style.css?v=20261217-t82">
 </head>
 <body data-page="contact">
 <main>
@@ -23,82 +23,142 @@
   </ul></div></nav>
 
   <section class="sec" id="inquiry">
-    <div class="wrap inq-flow">
-      <div class="inq-head rv">
-        <p class="co-mark">SUPPORT</p>
-        <h2 class="h2">상담이 필요하신가요?</h2>
-        <p class="lead lead-2l"><span class="ln">어떤 공법인지 몰라도 괜찮습니다.</span><span class="ln">건물 종류와 문제 부위를 알려 주시면 펜테크가 가장 알맞은 해결 방법을 제안해 드립니다.</span></p>
-      </div>
-      <p class="steps-title">상담은 이렇게 진행돼요</p>
-      <ol class="steps-flow rv">
-        <li><span class="n">1</span><div><b>문의 접수</b><span>건물 종류와 문제 부위를 남겨 주세요.</span></div></li>
-        <li><span class="n">2</span><div><b>현장 진단</b><span>건물 상태를 살피고, 필요하면 드론 · AI로 균열을 진단합니다.</span></div></li>
-        <li><span class="n">3</span><div><b>공법 · 견적 제안</b><span>지붕, 외벽, 바닥에 맞는 공법과 견적을 안내합니다.</span></div></li>
-        <li><span class="n">4</span><div><b>시공 · 사후 관리</b><span>검증된 공법으로 시공하고 마무리까지 책임집니다.</span></div></li>
-      </ol>
-      <form class="form rv" id="inqForm" novalidate>
-        <fieldset class="field full" data-req>
-          <legend>문의 종류 <span class="req">*</span></legend>
-          <div class="seg">
-            <label><input type="radio" name="kind" value="견적" checked><span>견적 문의</span></label>
-            <label><input type="radio" name="kind" value="협약"><span>협약 문의</span></label>
+    <div class="wrap iq">
+      <!-- 왼쪽: 연락처 패널 (PC에서는 스크롤해도 따라옴) -->
+      <aside class="iq-side rv" aria-label="연락처">
+        <p class="iq-tel-lb">대표전화</p>
+        <a class="iq-tel" href="tel:1599-7041">1599-7041</a>
+        <p class="iq-hours">평일 09:00 ~ 18:00</p>
+        <a class="iq-call" href="tel:1599-7041">전화로 바로 상담하기 <span aria-hidden="true">→</span></a>
+        <ul class="iq-links">
+          <li><a href="location.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>오시는 길 · 인천 본사 <span aria-hidden="true">→</span></a></li>
+          <li><a href="faq.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17h.01"/></svg>자주 묻는 질문 38가지 <span aria-hidden="true">→</span></a></li>
+          <li><a href="spec.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8 12h8M8 16h6"/></svg>시방서 내려받기 <span aria-hidden="true">→</span></a></li>
+        </ul>
+        <div class="iq-flow">
+          <p>상담은 이렇게 진행돼요</p>
+          <ol><li>문의 접수</li><li>현장 진단 · 드론 AI</li><li>공법 · 견적 제안</li><li>시공 · 사후 관리</li></ol>
+        </div>
+      </aside>
+
+      <!-- 오른쪽: 문의 양식 (보내면 같은 자리에 완료 화면) -->
+      <div class="iq-main">
+        <div class="inq-head rv">
+          <p class="co-mark">SUPPORT</p>
+          <h2 class="h2">상담이 필요하신가요?</h2>
+          <p class="lead">어떤 공법인지 몰라도 괜찮습니다. 건물과 문제 부위를 알려 주시면 알맞은 해결 방법을 제안해 드립니다.</p>
+        </div>
+        <form class="iq-form rv" id="inqForm" novalidate>
+          <fieldset class="field" data-req>
+            <legend>문의 종류 <span class="req">*</span></legend>
+            <div class="chips">
+              <label><input type="radio" name="kind" value="견적" checked><span>견적 · 현장 진단 문의</span></label>
+              <label><input type="radio" name="kind" value="협약"><span>협약 문의</span></label>
+            </div>
+            <span class="err">문의 종류를 골라 주세요.</span>
+          </fieldset>
+
+          <div class="iq-box" data-kind="견적">
+            <p class="iq-box-h">건물 정보 <small>· 알고 계신 만큼만 적어 주세요</small></p>
+            <fieldset class="field">
+              <legend>건물 종류</legend>
+              <div class="chips"><label><input type="radio" name="bldg" value="아파트"><span>아파트</span></label><label><input type="radio" name="bldg" value="상가 · 오피스"><span>상가 · 오피스</span></label><label><input type="radio" name="bldg" value="공장 · 창고"><span>공장 · 창고</span></label><label><input type="radio" name="bldg" value="주차장"><span>주차장</span></label><label><input type="radio" name="bldg" value="기타"><span>기타</span></label></div>
+            </fieldset>
+            <fieldset class="field">
+              <legend>문제 부위 <small>(여러 개 고를 수 있어요)</small></legend>
+              <div class="chips"><label><input type="checkbox" name="part" value="옥상 · 지붕"><span>옥상 · 지붕</span></label><label><input type="checkbox" name="part" value="외벽"><span>외벽</span></label><label><input type="checkbox" name="part" value="지하주차장 바닥"><span>지하주차장 바닥</span></label><label><input type="checkbox" name="part" value="도로 · 경사로"><span>도로 · 경사로</span></label><label><input type="checkbox" name="part" value="잘 모르겠어요"><span>잘 모르겠어요</span></label></div>
+            </fieldset>
+            <div class="iq-row3">
+              <div class="field"><label for="f-loc">위치 (시 · 도)</label><input id="f-loc" name="loc" placeholder="예: 인천 서구"></div>
+              <div class="field"><label for="f-area">대략 면적</label><input id="f-area" name="area" placeholder="예: 3,000㎡"></div>
+              <div class="field"><label for="f-year">준공 연도</label><input id="f-year" name="year" inputmode="numeric" placeholder="예: 1998년"></div>
+            </div>
+            <div class="field"><label for="f-tech">관심 공법</label><select id="f-tech" name="tech"></select></div>
           </div>
-          <span class="err">문의 종류를 골라 주세요.</span>
-        </fieldset>
-        <div class="field full">
-          <label for="f-tech">관심 공법</label>
-          <select id="f-tech" name="tech"></select>
-        </div>
-        <div class="field" data-req>
-          <label for="f-name">담당자명 <span class="req">*</span></label>
-          <input id="f-name" name="name" autocomplete="name">
-          <span class="err">담당자 이름을 적어 주세요.</span>
-        </div>
-        <div class="field" data-req>
-          <label for="f-org">회사명 · 단지명 <span class="req">*</span></label>
-          <input id="f-org" name="org" autocomplete="organization" placeholder="예: OO아파트 관리사무소">
-          <span class="err">회사나 단지 이름을 적어 주세요.</span>
-        </div>
-        <div class="field" data-req>
-          <label for="f-tel">연락처 <span class="req">*</span></label>
-          <input id="f-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000">
-          <span class="err">연락 가능한 번호를 적어 주세요.</span>
-        </div>
-        <div class="field" data-req>
-          <label for="f-mail">이메일 <span class="req">*</span></label>
-          <input id="f-mail" name="email" type="email" autocomplete="email" placeholder="name@example.com">
-          <span class="err">이메일 형식을 확인해 주세요.</span>
-        </div>
-        <div class="field full" data-req>
-          <label for="f-msg">문의 내용 <span class="req">*</span></label>
-          <textarea id="f-msg" name="msg" placeholder="건물 종류, 위치, 문제 부위(옥상 · 외벽 · 주차장 등), 면적을 알려 주시면 더 정확합니다."></textarea>
-          <span class="err">문의 내용을 적어 주세요.</span>
-        </div>
-        <div class="policy" id="policy" tabindex="0" role="region" aria-label="개인정보 수집 동의 내용"></div>
-        <div class="form-foot">
+          <div class="iq-box" data-kind="협약" hidden>
+            <p class="iq-box-h">회사 정보 <small>· 알고 계신 만큼만 적어 주세요</small></p>
+            <div class="iq-row2">
+              <div class="field"><label for="f-region">사업 지역</label><input id="f-region" name="region" placeholder="예: 경기 남부 · 충청"></div>
+              <div class="field"><label for="f-field">주력 공사 분야</label><input id="f-field" name="field" placeholder="예: 아파트 도장 · 방수"></div>
+            </div>
+          </div>
+
+          <div class="iq-row2">
+            <div class="field" data-req>
+              <label for="f-name">담당자명 <span class="req">*</span></label>
+              <input id="f-name" name="name" autocomplete="name" placeholder="홍길동">
+              <span class="err">담당자 이름을 적어 주세요.</span>
+            </div>
+            <div class="field" data-req>
+              <label for="f-org">회사명 · 단지명 <span class="req">*</span></label>
+              <input id="f-org" name="org" autocomplete="organization" placeholder="예: OO아파트 관리사무소">
+              <span class="err">회사나 단지 이름을 적어 주세요.</span>
+            </div>
+            <div class="field" data-req>
+              <label for="f-tel">연락처 <span class="req">*</span></label>
+              <input id="f-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" maxlength="13">
+              <span class="hint">'-'는 자동으로 들어가요</span>
+              <span class="err">연락 가능한 번호를 적어 주세요.</span>
+            </div>
+            <div class="field" data-req>
+              <label for="f-mail">이메일 <span class="req">*</span></label>
+              <input id="f-mail" name="email" type="email" autocomplete="email" placeholder="name@example.com">
+              <span class="err">이메일 형식을 확인해 주세요 (예: name@company.com)</span>
+            </div>
+          </div>
           <div class="field" data-req>
-            <label class="agree"><input type="checkbox" name="agree"><span>(필수) 개인정보 수집에 동의합니다.</span></label>
+            <label for="f-msg">문의 내용 <span class="req">*</span></label>
+            <textarea id="f-msg" name="msg" placeholder="균열 위치, 누수 시기, 원하시는 시공 시기 등을 적어 주세요."></textarea>
+            <span class="err">문의 내용을 적어 주세요.</span>
+          </div>
+          <div class="field">
+            <span class="iq-lb" id="f-photo-lb">현장 사진 <small>(선택 · 최대 5장)</small></span>
+            <label class="iq-drop" for="f-photo"><input id="f-photo" type="file" accept="image/*" multiple aria-labelledby="f-photo-lb"><span>＋ 사진을 끌어다 놓거나 눌러서 올리기</span></label>
+            <ul class="iq-files" id="fileList" aria-live="polite"></ul>
+            <span class="hint">현장 사진이 있으면 상담이 훨씬 정확해져요.</span>
+          </div>
+
+          <div class="iq-agree field" data-req>
+            <table class="iq-pol">
+              <thead><tr><th scope="col">수집 항목</th><th scope="col">이용 목적</th><th scope="col">보유 기간</th></tr></thead>
+              <tbody><tr><td data-th="수집 항목">이름 · 연락처 · 이메일 · 회사명</td><td data-th="이용 목적">상담 답변 · 견적 안내</td><td data-th="보유 기간">상담 목적을 이룬 뒤 바로 파기</td></tr></tbody>
+            </table>
+            <div class="iq-agree-row">
+              <label class="agree"><input type="checkbox" name="agree"><span>개인정보 수집 · 이용에 동의합니다 (필수)</span></label>
+              <button type="button" class="iq-pol-more" aria-expanded="false" aria-controls="policy">전문 보기</button>
+            </div>
+            <div class="policy" id="policy" tabindex="0" role="region" aria-label="개인정보 수집 동의 내용" hidden></div>
             <span class="err">개인정보 수집에 동의해 주세요.</span>
           </div>
-          <button class="btn btn-blue" type="submit">문의하기 <span class="arr">→</span></button>
-        </div>
-        <p class="form-msg" id="formMsg" tabindex="-1" role="status"></p>
-      </form>
-      <div class="inq-call rv" id="call">
-        <span class="call-ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 013 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span>
-        <div class="call-text"><small>전화를 주시면 더욱 빠른 상담이 가능합니다.</small><b>1599-7041</b></div>
-        <a class="btn btn-blue" href="tel:1599-7041">바로 전화하기</a>
+          <button class="iq-send" type="submit">문의 보내기 <span aria-hidden="true">→</span></button>
+          <p class="iq-demo">수업 과제용 시안이라 실제로 전송되지는 않아요.</p>
+        </form>
+        <div class="iq-done" id="inqDone" tabindex="-1" hidden></div>
+      </div>
+    </div>
+
+    <!-- 아래: 문의 전에 많이 묻는 질문 (따라오는 연락처 패널이 겹치지 않게 칸 밖에) -->
+    <div class="wrap">
+      <div class="iq-faq rv">
+        <div class="iq-faq-h"><h3>문의 전에 많이 묻는 질문</h3><a href="faq.html">38가지 모두 보기 <span aria-hidden="true">→</span></a></div>
+        <div id="iqFaq"></div>
       </div>
     </div>
   </section>
+
+  <!-- 휴대폰: 화면 아래에 붙는 두 버튼 -->
+  <nav class="iq-bar" aria-label="빠른 상담">
+    <a class="tel" href="tel:1599-7041">전화 상담</a>
+    <a class="go" href="#inqForm">문의 작성</a>
+  </nav>
 
 
 </main>
 
 <script src="js/data.js?v=20261216-m236"></script>
 <script src="js/common.js?v=20261216-c16"></script>
-<script src="js/pages.js?v=20261216-p9"></script>
-<script src="js/i18n-dict.js?v=20261216-d7"></script>
+<script src="js/pages.js?v=20261217-p10"></script>
+<script src="js/i18n-dict.js?v=20261217-d13"></script>
 <script src="js/i18n-dict-content.js?v=20261207-m235"></script>
 <script src="js/i18n.js?v=20261216-i2"></script>
 </body>

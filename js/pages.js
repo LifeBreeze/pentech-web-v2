@@ -383,45 +383,127 @@ function initArticle() {
   box.innerHTML = h;
 }
 
-/* ── 고객지원: 폼 · FAQ · 제안서 ── */
+/* ── 고객지원(견적 문의): 문의 종류별 양식 · 입력 즉시 확인 · 사진 올리기 · 개인정보 요약 · 완료 화면 · 많이 묻는 질문 ── */
 function initContact() {
-  // 견적 문의 폼 (시안: 아무것도 보내지 않음)
+  var form = $('#inqForm');
+  // 관심 공법 (공법 페이지에서 ?tech=roof 로 오면 미리 골라 둠)
   var sel = $('#f-tech');
-  sel.innerHTML = '<option value="">공법을 고르세요 (모르면 비워 두세요)</option>' + TECH.map(function (t) { return '<option value="' + t.id + '">' + t.name + ' — ' + t.area + '</option>'; }).join('') + '<option value="etc">잘 모르겠어요 · 진단 요청</option>';
+  sel.innerHTML = '<option value="">' + T('공법을 고르세요 (모르면 비워 두세요)') + '</option>' + TECH.map(function (t) { return '<option value="' + t.id + '">' + t.name + ' — ' + t.area + '</option>'; }).join('') + '<option value="etc">' + T('잘 모르겠어요 · 진단 요청') + '</option>';
   var m = /[?&]tech=(\w+)/.exec(location.search); if (m) sel.value = m[1];
-  if (/[?&]kind=/.test(decodeURIComponent(location.search)) && /kind=협약/.test(decodeURIComponent(location.search))) { var kr = document.querySelector('input[name="kind"][value="협약"]'); if (kr) kr.checked = true; }
+
+  // 문의 종류: 견적이면 '건물 정보', 협약이면 '회사 정보' 상자를 보여 줌
+  function syncKind() {
+    var k = (form.querySelector('input[name="kind"]:checked') || {}).value;
+    $$('.iq-box', form).forEach(function (b) { b.hidden = b.getAttribute('data-kind') !== k; });
+  }
+  if (/kind=협약/.test(decodeURIComponent(location.search))) { var kr = form.querySelector('input[name="kind"][value="협약"]'); if (kr) kr.checked = true; }
+  syncKind();
+  form.addEventListener('change', function (e) {
+    if (e.target.name === 'kind') syncKind();
+    if (e.target.name === 'part') {                         // '잘 모르겠어요'와 다른 부위는 함께 고르지 않음
+      var unk = e.target.value === '잘 모르겠어요';
+      if (e.target.checked) $$('input[name="part"]', form).forEach(function (c) { if (c !== e.target && (unk || c.value === '잘 모르겠어요')) c.checked = false; });
+    }
+  });
+
   /* 입력 검사: 빈 칸 · 이메일 형식 · 전화번호 자릿수 · 동의 체크. 틀린 칸에 'bad' 를 달고 첫 틀린 칸을 돌려줌 */
-  function validate(scope) {
+  function bad(f) {
+    var inp = $('input, textarea, select', f);
+    if (inp.type === 'checkbox') return !inp.checked;
+    if (inp.type === 'radio') return !f.querySelector('input:checked');
+    if (inp.type === 'email') return !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(inp.value.trim());
+    if (inp.type === 'tel') return inp.value.replace(/\D/g, '').length < 9;
+    return !inp.value.trim();
+  }
+  function check(f) { var b = bad(f); f.classList.toggle('bad', b); var i = $('input:not([type=radio]):not([type=checkbox]), textarea', f); if (i) i.setAttribute('aria-invalid', b ? 'true' : 'false'); return b; }
+  function validate() {
     var first = null;
-    $$('[data-req]', scope).forEach(function (f) {
-      var inp = $('input, textarea, select', f), bad;
-      if (inp.type === 'checkbox') bad = !inp.checked;
-      else if (inp.type === 'email') bad = !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(inp.value.trim());
-      else if (inp.type === 'tel') bad = inp.value.replace(/\D/g, '').length < 9;
-      else bad = !inp.value.trim();
-      f.classList.toggle('bad', bad);
-      if (bad && !first) first = inp;
-    });
+    $$('[data-req]', form).forEach(function (f) { if (check(f) && !first) first = $('input, textarea, select', f); });
     return first;
   }
-  function demoDone(msg) {
-    msg.innerHTML = '<b>입력 확인 완료!</b> 이 화면은 수업 과제용 시안이라 실제로 전송되지 않습니다. 실제 상담은 <a href="tel:' + PHONE + '" style="text-decoration:underline">' + PHONE + '</a>로 연락해 주세요.';
-    msg.classList.add('show'); msg.focus();
+  // 칸을 떠날 때 바로 확인 (한 번 틀린 칸은 고치는 즉시 다시 확인)
+  form.addEventListener('focusout', function (e) {
+    var f = e.target.closest('[data-req]'); if (!f || e.target.type === 'checkbox' || e.target.type === 'radio') return;
+    if (e.target.value.trim()) check(f);
+  });
+  form.addEventListener('input', function (e) {
+    var f = e.target.closest('[data-req]');
+    if (e.target.id === 'f-tel') {                          // 전화번호 '-' 자동 (02 · 010 · 031 · 1599 꼴)
+      var d = e.target.value.replace(/\D/g, '').slice(0, 11), v;
+      if (/^1[5-9]/.test(d)) v = d.slice(0, 8).replace(/^(\d{4})(\d{1,4})$/, '$1-$2');
+      else if (/^02/.test(d)) v = d.length > 9 ? d.replace(/^(02)(\d{4})(\d{1,4})$/, '$1-$2-$3') : d.replace(/^(02)(\d{1,3})(\d{0,4})$/, function (_, a, b, c) { return a + (b ? '-' + b : '') + (c ? '-' + c : ''); });
+      else v = d.length > 10 ? d.replace(/^(\d{3})(\d{4})(\d{1,4})$/, '$1-$2-$3') : d.replace(/^(\d{3})(\d{1,3})(\d{0,4})$/, function (_, a, b, c) { return a + (b ? '-' + b : '') + (c ? '-' + c : ''); });
+      e.target.value = v;
+    }
+    if (f && f.classList.contains('bad')) check(f);
+  });
+  form.addEventListener('change', function (e) { var f = e.target.closest('[data-req]'); if (f && (e.target.type === 'checkbox' || e.target.type === 'radio')) check(f); });
+
+  // 현장 사진: 최대 5장, 이름 · 크기를 목록으로 (시안이라 어디에도 올리지 않음)
+  var files = [], fin = $('#f-photo'), flist = $('#fileList'), drop = $('.iq-drop', form);
+  function drawFiles() {
+    flist.innerHTML = files.map(function (f, i) {
+      return '<li><img alt="" src="' + URL.createObjectURL(f) + '"><span>' + esc(f.name) + '</span><small>' + Math.max(1, Math.round(f.size / 1024)) + 'KB</small><button type="button" data-rm="' + i + '" aria-label="' + esc(f.name) + ' ' + T('빼기') + '">×</button></li>';
+    }).join('');
   }
-  var form = $('#inqForm');
+  function addFiles(list) {
+    [].forEach.call(list, function (f) { if (/^image\//.test(f.type) && files.length < 5) files.push(f); });
+    drawFiles(); fin.value = '';
+  }
+  fin.addEventListener('change', function () { addFiles(fin.files); });
+  flist.addEventListener('click', function (e) { var b = e.target.closest('[data-rm]'); if (b) { files.splice(+b.getAttribute('data-rm'), 1); drawFiles(); fin.focus(); } });
+  ['dragenter', 'dragover'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add('on'); }); });
+  ['dragleave', 'drop'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove('on'); }); });
+  drop.addEventListener('drop', function (e) { if (e.dataTransfer) addFiles(e.dataTransfer.files); });
+
+  // 개인정보: 요약 표 + 동의 + '전문 보기'를 누르면 원래 사이트 안내문 전체
+  $$('.iq-pol td', form).forEach(function (td) { td.setAttribute('data-th', T(td.getAttribute('data-th'))); });   // 휴대폰에서 칸 앞에 붙는 제목 (영어 화면도)
+  var pol = $('#policy'), more = $('.iq-pol-more', form);
+  pol.innerHTML = PRIVACY.split('\n').map(function (ln) { return /^\d+\.\s/.test(ln) ? '<h4>' + esc(ln) + '</h4>' : '<p>' + esc(ln) + '</p>'; }).join('');
+  more.addEventListener('click', function () {
+    var open = pol.hidden; pol.hidden = !open; more.setAttribute('aria-expanded', open);
+    more.textContent = T(open ? '전문 접기' : '전문 보기');
+  });
+
+  // 보내기 → 같은 자리에 완료 화면 (시안: 실제로 보내지 않음)
+  var done = $('#inqDone');
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var first = validate(form), msg = $('#formMsg');
-    if (first) { msg.classList.remove('show'); first.focus(); return; }
-    demoDone(msg);
+    var first = validate();
+    if (first) { first.focus(); return; }
+    var now = new Date(), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    var no = 'PT-' + now.getFullYear() + p2(now.getMonth() + 1) + p2(now.getDate()) + '-' + String(Math.floor(Math.random() * 9000) + 1000);
+    var who = esc(form.elements.name.value.trim());
+    done.innerHTML = '<span class="iq-ok" aria-hidden="true">✓</span>' +
+      '<p class="iq-no">' + T('접수 번호') + ' <b>' + no + '</b></p>' +
+      '<h3>' + T('문의가 접수되었습니다') + '</h3>' +
+      '<p class="iq-msg">' + (window.LANG === 'en' ? 'Thank you, ' + who + '. We will review your inquiry and contact you at the number you left. For urgent matters, call ' : who + ' 님, 남겨 주신 내용을 확인한 뒤 적어 주신 연락처로 연락드립니다. 급한 경우 ') + '<a href="tel:' + PHONE + '">' + PHONE + '</a>' + (window.LANG === 'en' ? '.' : '로 전화 주세요.') + '</p>' +
+      '<ol class="iq-prog"><li class="on"><small>STEP 1</small><b>' + T('문의 접수') + '</b><span>' + T('완료') + '</span></li><li><small>STEP 2</small><b>' + T('현장 진단') + '</b><span>' + T('일정 조율 연락') + '</span></li><li><small>STEP 3</small><b>' + T('공법 · 견적 제안') + '</b><span>' + T('진단 후 안내') + '</span></li></ol>' +
+      '<div class="iq-done-go"><a class="btn btn-blue" href="faq.html">' + T('자주 묻는 질문 보기') + ' <span aria-hidden="true">→</span></a><a class="btn btn-line" href="cases.html">' + T('시공사례 둘러보기') + ' <span aria-hidden="true">→</span></a></div>' +
+      '<p class="iq-demo">' + T('수업 과제용 시안이라 실제로 전송되지는 않았어요.') + ' <button type="button" class="iq-again">' + T('다시 작성하기') + '</button></p>';
+    form.hidden = true; done.hidden = false;
+    var y = done.getBoundingClientRect().top + window.pageYOffset - 120;
+    if (done.getBoundingClientRect().top < 80) window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    done.focus({ preventScroll: true });
   });
-  form.addEventListener('input', function (e) { var f = e.target.closest('.field'); if (f) f.classList.remove('bad'); });
+  done.addEventListener('click', function (e) {
+    if (!e.target.closest('.iq-again')) return;
+    form.reset(); files = []; drawFiles(); syncKind(); $$('.bad', form).forEach(function (f) { f.classList.remove('bad'); });
+    done.hidden = true; form.hidden = false; form.elements.name.focus();
+  });
 
-  // 개인정보 수집 동의 내용(원래 사이트 글 그대로): '1. ' 처럼 번호로 시작하는 줄은 제목으로
-  $('#policy').innerHTML = PRIVACY.split('\n').map(function (ln) {
-    return /^\d+\.\s/.test(ln) ? '<h4>' + esc(ln) + '</h4>' : '<p>' + esc(ln) + '</p>';
+  // 문의 전에 많이 묻는 질문 3개 (첫 질문은 펼쳐 둠)
+  $('#iqFaq').innerHTML = [13, 11, 24].filter(function (i) { return FAQ[i]; }).map(function (i, n) {
+    return '<details' + (n ? '' : ' open') + '><summary><span class="q" aria-hidden="true">Q</span><span class="qt">' + esc(FAQ[i][2]) + '</span><span class="pm" aria-hidden="true"></span></summary><div class="a">' + esc(FAQ[i][3]) + '</div></details>';
   }).join('');
 
+  // 휴대폰 아래 '문의 작성': 양식 첫 칸으로
+  $('.iq-bar .go').addEventListener('click', function (e) {
+    e.preventDefault();
+    var tgt = form.hidden ? done : form;
+    window.scrollTo({ top: tgt.getBoundingClientRect().top + window.pageYOffset - 90, behavior: 'smooth' });
+    if (!form.hidden) setTimeout(function () { form.elements.name.focus({ preventScroll: true }); }, 500);
+  });
 }
 
 
