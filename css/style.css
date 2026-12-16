@@ -4682,11 +4682,10 @@ html[lang="en"] body[data-tech] .head-keys b { white-space: normal; }   /* 영�
   body[data-tech] .head-keys b { font-size: 15.5px; white-space: normal; }
 }
 
-/* ───── 루프가드 시공 과정 (PC): 구간 높이 = 한 화면(머리글 · 목차 막대 뺀 높이), 스크롤이 구간 맨 위에 딱 멈춤.
+/* ───── 루프가드 시공 과정 (PC): 구간 높이 = 한 화면(머리글 · 목차 막대 뺀 높이). 자석 스크롤은 끔.
    썸네일 없이 목록 폭은 글에 맞추고, 남은 폭 · 높이만큼 사진을 1.6:1 비율 그대로 키움 ───── */
 @media (min-width: 981px) {
-  html:has(body[data-tech]) { scroll-snap-type: y proximity; }
-  body[data-tech] #process { scroll-snap-align: start; height: var(--ph-h); min-height: 0; display: flex; flex-direction: column; justify-content: center;
+  body[data-tech] #process { height: var(--ph-h); min-height: 0; display: flex; flex-direction: column; justify-content: center;
     padding: calc(var(--k) * 28) 0; --pv-h: max(280px, calc(var(--ph-h) - var(--k) * 176 - 62px)); }
   body[data-tech] #process .sec-head { margin-bottom: calc(var(--k) * 24) !important; }
   body[data-tech] .procview.pc-card { grid-template-columns: minmax(330px, 1fr) minmax(0, min(72%, calc(var(--pv-h) * 1.6))); }
